@@ -1,0 +1,16 @@
+# Dependencies & Build
+node_modules/
+dist/
+.vite/
+
+# Logs & OS
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Environment & Editor
+.env
+.env.*
+.vscode/*
+!.vscode/extensions.json
