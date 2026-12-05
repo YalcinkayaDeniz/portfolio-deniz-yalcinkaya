@@ -1,6 +1,7 @@
 import type { Project } from '../types/portfolio';
+import { resolveAssetUrl } from '../utils/assetUrl';
 
-export const PROJECTS: Project[] = [
+const RAW_PROJECTS: Project[] = [
   {
     id: 'sae-smartlight',
     indexLabel: '01',
@@ -497,3 +498,12 @@ export const PROJECTS: Project[] = [
     hasSchematic: 'solar-synergy',
   },
 ];
+
+export const PROJECTS: Project[] = RAW_PROJECTS.map((project) => ({
+  ...project,
+  coverImage: resolveAssetUrl(project.coverImage),
+  gallery: project.gallery.map((img) => ({
+    ...img,
+    src: resolveAssetUrl(img.src),
+  })),
+}));

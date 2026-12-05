@@ -3,6 +3,7 @@ import type {
   But3CompetenceBlock,
   CompetenceBlock,
 } from '../types/portfolio';
+import { resolveAssetUrl } from '../utils/assetUrl';
 
 export const COMPETENCE_BLOCKS: CompetenceBlock[] = [
   {
@@ -76,7 +77,7 @@ export const COMPETENCE_BLOCKS: CompetenceBlock[] = [
   },
 ];
 
-export const AC_FICHES: AcFiche[] = [
+const RAW_AC_FICHES: AcFiche[] = [
   {
     code: 'AC11.01',
     title: "Produire une analyse fonctionnelle d'un système simple",
@@ -711,6 +712,17 @@ export const AC_FICHES: AcFiche[] = [
     ],
   },
 ];
+
+export const AC_FICHES: AcFiche[] = RAW_AC_FICHES.map((ac) => ({
+  ...ac,
+  traces: ac.traces.map((trace) => ({
+    ...trace,
+    images: trace.images.map((img) => ({
+      ...img,
+      src: resolveAssetUrl(img.src),
+    })),
+  })),
+}));
 
 export const BUT3_BLOCKS: But3CompetenceBlock[] = [
   {

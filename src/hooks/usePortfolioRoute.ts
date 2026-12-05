@@ -4,6 +4,7 @@ import type {
   CompetenceSectionTab,
   NavRoute,
 } from '../types/portfolio';
+import { getBaseUrl } from '../utils/assetUrl';
 
 export type ProjectFilterCategory = 'all' | 'sae' | 'naval' | 'perso';
 export type CompetenceFilterName = 'all' | CompetenceName;
@@ -110,16 +111,19 @@ function normalizeCompetenceSection(
   return 'all';
 }
 
-export function parsePortfolioHash(rawHash: string): PortfolioRouteState {
-  const cleaned = rawHash.replace(/^#/, '');
-  if (!cleaned || cleaned === '/') {
-    return { ...DEFAULT_ROUTE_STATE };
-  }
+export function buildAppHref(subpath: string): string {
+  const base = getBaseUrl();
+  const [rawPath, rawQuery = ''] = subpath.split('?');
+  const cleanedPath = rawPath.replace(/^\/+|\/+$/g, '');
+  const fullPath = cleanedPath ? `${base}${cleanedPath}/` : base;
+  return rawQuery ? `${fullPath}?${rawQuery}` : fullPath;
+}
 
-  const [rawPath, rawQuery = ''] = cleaned.split('?');
-  const segments = rawPath.split('/').filter(Boolean);
+function parseSegmentsAndParams(
+  segments: string[],
+  params: URLSearchParams
+): PortfolioRouteState {
   const root = segments[0]?.toLowerCase() ?? 'accueil';
-  const params = new URLSearchParams(rawQuery);
 
   switch (root) {
     case 'accueil':
@@ -132,7 +136,9 @@ export function parsePortfolioHash(rawHash: string): PortfolioRouteState {
         route: 'projets',
         projectId,
         projectCategory: normalizeProjectCategory(params.get('cat')),
-        toolId: params.get('tool') ? decodeURIComponent(params.get('tool')!) : null,
+        toolId: params.get('tool')
+          ? decodeURIComponent(params.get('tool')!)
+          : null,
       };
     }
 
@@ -166,16 +172,92 @@ export function parsePortfolioHash(rawHash: string): PortfolioRouteState {
   }
 }
 
-function buildRouteHash(route: NavRoute): string {
+export function parsePortfolioHash(rawHash: string): PortfolioRouteState {
+  const cleaned = rawHash.replace(/^#/, '');
+  if (!cleaned || cleaned === '/') {
+    return { ...DEFAULT_ROUTE_STATE };
+  }
+  const [rawPath, rawQuery = ''] = cleaned.split('?');
+  const segments = rawPath.split('/').filter(Boolean);
+  const params = new URLSearchParams(rawQuery);
+  return parseSegmentsAndParams(segments, params);
+}
+
+export function parsePortfolioLocation(
+  pathname: string,
+  search: string,
+  hash = ''
+): PortfolioRouteState {
+  if (hash.startsWith('#/')) {
+    return parsePortfolioHash(hash);
+  }
+  const base = getBaseUrl().replace(/\/+$/, '');
+  let relPath = pathname;
+  if (base && relPath.startsWith(base)) {
+    relPath = relPath.slice(base.length);
+  }
+  const segments = relPath.split('/').filter(Boolean);
+  if (segments.length === 0 || segments[0] === 'index.html') {
+    return { ...DEFAULT_ROUTE_STATE };
+  }
+  const params = new URLSearchParams(search);
+  return parseSegmentsAndParams(segments, params);
+}
+
+function stateToSubpath(state: PortfolioRouteState): string {
+  if (state.route === 'projets') {
+    if (state.projectId) {
+      return `projets/${encodeURIComponent(state.projectId)}`;
+    }
+    const params = new URLSearchParams();
+    if (state.projectCategory && state.projectCategory !== 'all') {
+      params.set('cat', state.projectCategory);
+    }
+    if (state.toolId) {
+      params.set('tool', state.toolId);
+    }
+    const q = params.toString();
+    return q ? `projets?${q}` : 'projets';
+  }
+
+  if (state.route === 'competences') {
+    if (state.acCode) {
+      return `competences/${encodeURIComponent(state.acCode)}`;
+    }
+    const params = new URLSearchParams();
+    if (state.competenceFilter !== 'all') {
+      params.set('comp', state.competenceFilter);
+    }
+    if (state.levelFilter !== 'all') {
+      params.set('level', state.levelFilter);
+    }
+    if (state.blockId) {
+      params.set('block', state.blockId);
+    }
+    if (state.section !== 'all') {
+      params.set('tab', state.section);
+    }
+    const q = params.toString();
+    return q ? `competences?${q}` : 'competences';
+  }
+
+  if (state.route === 'contact') {
+    return 'contact';
+  }
+
+  return '';
+}
+
+function buildRouteSubpath(route: NavRoute): string {
   switch (route) {
     case 'accueil':
-      return '#/accueil';
+      return '';
     case 'projets':
-      return '#/projets';
+      return 'projets';
     case 'competences':
-      return '#/competences';
+      return 'competences';
     case 'contact':
-      return '#/contact';
+      return 'contact';
   }
 }
 
@@ -195,13 +277,17 @@ export function usePortfolioRoute() {
     if (typeof window === 'undefined') {
       return { ...DEFAULT_ROUTE_STATE };
     }
-    return parsePortfolioHash(window.location.hash);
+    return parsePortfolioLocation(
+      window.location.pathname,
+      window.location.search,
+      window.location.hash
+    );
   });
 
-  const currentHashRef = useRef<string>(
-    typeof window !== 'undefined' && window.location.hash
-      ? window.location.hash
-      : '#/accueil'
+  const currentUrlRef = useRef<string>(
+    typeof window !== 'undefined'
+      ? `${window.location.pathname}${window.location.search}`
+      : buildAppHref('')
   );
   const historyStackRef = useRef<string[]>([]);
   const isGoingBackRef = useRef<boolean>(false);
@@ -212,23 +298,32 @@ export function usePortfolioRoute() {
       return;
     }
 
-    if (!window.location.hash) {
-      window.history.replaceState(null, '', '#/accueil');
-      currentHashRef.current = '#/accueil';
+    // Upgrade legacy hash routes (#/projets, #/competences/AC23.03, ...) to clean History URLs
+    if (window.location.hash.startsWith('#/')) {
+      const parsedFromHash = parsePortfolioHash(window.location.hash);
+      const cleanUrl = buildAppHref(stateToSubpath(parsedFromHash));
+      window.history.replaceState(null, '', cleanUrl);
+      currentUrlRef.current = cleanUrl;
+      prevStateRef.current = parsedFromHash;
+      setState(parsedFromHash);
     }
 
-    const handleHashChange = () => {
-      const newHash = window.location.hash || '#/accueil';
-      if (!isGoingBackRef.current && currentHashRef.current !== newHash) {
-        historyStackRef.current.push(currentHashRef.current);
+    const syncFromLocation = () => {
+      const nextUrl = `${window.location.pathname}${window.location.search}`;
+      if (!isGoingBackRef.current && currentUrlRef.current !== nextUrl) {
+        historyStackRef.current.push(currentUrlRef.current);
         if (historyStackRef.current.length > 40) {
           historyStackRef.current.shift();
         }
       }
       isGoingBackRef.current = false;
-      currentHashRef.current = newHash;
+      currentUrlRef.current = nextUrl;
 
-      const parsed = parsePortfolioHash(newHash);
+      const parsed = parsePortfolioLocation(
+        window.location.pathname,
+        window.location.search,
+        window.location.hash
+      );
       if (isMajorViewChanged(prevStateRef.current, parsed)) {
         window.scrollTo({ top: 0, behavior: 'auto' });
       }
@@ -236,20 +331,23 @@ export function usePortfolioRoute() {
       setState(parsed);
     };
 
-    window.addEventListener('hashchange', handleHashChange);
-    return () => window.removeEventListener('hashchange', handleHashChange);
+    window.addEventListener('popstate', syncFromLocation);
+    window.addEventListener('hashchange', syncFromLocation);
+    return () => {
+      window.removeEventListener('popstate', syncFromLocation);
+      window.removeEventListener('hashchange', syncFromLocation);
+    };
   }, []);
 
-  const navigateToHash = useCallback((targetHash: string) => {
+  const navigateToSubpath = useCallback((subpath: string) => {
     if (typeof window === 'undefined') {
       return;
     }
-    const normalizedTarget = targetHash.startsWith('#')
-      ? targetHash
-      : `#${targetHash}`;
+    const targetUrl = buildAppHref(subpath);
+    const currentUrl = `${window.location.pathname}${window.location.search}`;
 
-    if (window.location.hash === normalizedTarget) {
-      const parsed = parsePortfolioHash(normalizedTarget);
+    if (currentUrl === targetUrl && !window.location.hash) {
+      const parsed = parsePortfolioLocation(targetUrl, '', '');
       if (isMajorViewChanged(prevStateRef.current, parsed)) {
         window.scrollTo({ top: 0, behavior: 'auto' });
       } else if (!parsed.projectId && !parsed.acCode) {
@@ -257,12 +355,34 @@ export function usePortfolioRoute() {
       }
       return;
     }
-    window.location.hash = normalizedTarget;
+
+    if (currentUrlRef.current !== targetUrl) {
+      historyStackRef.current.push(currentUrlRef.current);
+      if (historyStackRef.current.length > 40) {
+        historyStackRef.current.shift();
+      }
+    }
+    currentUrlRef.current = targetUrl;
+    window.history.pushState(null, '', targetUrl);
+
+    const [pathOnly, searchOnly = ''] = targetUrl.split('?');
+    const parsed = parsePortfolioLocation(
+      pathOnly,
+      searchOnly ? `?${searchOnly}` : '',
+      ''
+    );
+    if (isMajorViewChanged(prevStateRef.current, parsed)) {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    } else if (!parsed.projectId && !parsed.acCode) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    prevStateRef.current = parsed;
+    setState(parsed);
   }, []);
 
   const goHome = useCallback(() => {
-    navigateToHash('#/accueil');
-  }, [navigateToHash]);
+    navigateToSubpath('');
+  }, [navigateToSubpath]);
 
   const goProjects = useCallback(
     (options?: GoProjectsOptions) => {
@@ -274,16 +394,16 @@ export function usePortfolioRoute() {
         params.set('tool', options.toolId);
       }
       const query = params.toString();
-      navigateToHash(query ? `#/projets?${query}` : '#/projets');
+      navigateToSubpath(query ? `projets?${query}` : 'projets');
     },
-    [navigateToHash]
+    [navigateToSubpath]
   );
 
   const goProjectDetail = useCallback(
     (projectId: string) => {
-      navigateToHash(`#/projets/${encodeURIComponent(projectId)}`);
+      navigateToSubpath(`projets/${encodeURIComponent(projectId)}`);
     },
-    [navigateToHash]
+    [navigateToSubpath]
   );
 
   const goCompetences = useCallback(
@@ -302,36 +422,49 @@ export function usePortfolioRoute() {
         params.set('tab', options.section);
       }
       const query = params.toString();
-      navigateToHash(query ? `#/competences?${query}` : '#/competences');
+      navigateToSubpath(query ? `competences?${query}` : 'competences');
     },
-    [navigateToHash]
+    [navigateToSubpath]
   );
 
   const goAcDetail = useCallback(
     (acCode: string) => {
-      navigateToHash(`#/competences/${encodeURIComponent(acCode)}`);
+      navigateToSubpath(`competences/${encodeURIComponent(acCode)}`);
     },
-    [navigateToHash]
+    [navigateToSubpath]
   );
 
   const goContact = useCallback(() => {
-    navigateToHash('#/contact');
-  }, [navigateToHash]);
+    navigateToSubpath('contact');
+  }, [navigateToSubpath]);
 
   const goBack = useCallback(
     (fallbackRoute: NavRoute = 'accueil') => {
       if (typeof window === 'undefined') {
         return;
       }
-      const previousHash = historyStackRef.current.pop();
-      if (previousHash && previousHash !== window.location.hash) {
+      const previousUrl = historyStackRef.current.pop();
+      const currentUrl = `${window.location.pathname}${window.location.search}`;
+      if (previousUrl && previousUrl !== currentUrl) {
         isGoingBackRef.current = true;
-        navigateToHash(previousHash);
+        currentUrlRef.current = previousUrl;
+        window.history.pushState(null, '', previousUrl);
+        const [pathOnly, searchOnly = ''] = previousUrl.split('?');
+        const parsed = parsePortfolioLocation(
+          pathOnly,
+          searchOnly ? `?${searchOnly}` : '',
+          ''
+        );
+        if (isMajorViewChanged(prevStateRef.current, parsed)) {
+          window.scrollTo({ top: 0, behavior: 'auto' });
+        }
+        prevStateRef.current = parsed;
+        setState(parsed);
         return;
       }
-      navigateToHash(buildRouteHash(fallbackRoute));
+      navigateToSubpath(buildRouteSubpath(fallbackRoute));
     },
-    [navigateToHash]
+    [navigateToSubpath]
   );
 
   return {

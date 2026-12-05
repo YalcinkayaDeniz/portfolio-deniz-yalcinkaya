@@ -3,6 +3,7 @@ import { useLanguage } from '../../contexts/LanguageContext';
 import { UI_TEXT } from '../../data/i18n';
 import { getLocalizedProfile } from '../../data/localized';
 import { CONTACT_LINKS } from '../../data/profile';
+import { buildAppHref } from '../../hooks/usePortfolioRoute';
 
 export interface FooterProps {
   onNavigateHome: () => void;
@@ -61,7 +62,7 @@ export const Footer: React.FC<FooterProps> = ({
           className="flex flex-wrap items-center gap-x-5 gap-y-2.5 text-xs text-[#bcb6ad]"
         >
           <a
-            href="#/accueil"
+            href={buildAppHref('')}
             onClick={(e) => {
               e.preventDefault();
               onNavigateHome();
@@ -71,7 +72,7 @@ export const Footer: React.FC<FooterProps> = ({
             {t.footer.home}
           </a>
           <a
-            href="#/projets"
+            href={buildAppHref('projets')}
             onClick={(e) => {
               e.preventDefault();
               onNavigateProjects();
@@ -81,7 +82,7 @@ export const Footer: React.FC<FooterProps> = ({
             {t.footer.projects}
           </a>
           <a
-            href="#/competences"
+            href={buildAppHref('competences')}
             onClick={(e) => {
               e.preventDefault();
               onNavigateCompetences();

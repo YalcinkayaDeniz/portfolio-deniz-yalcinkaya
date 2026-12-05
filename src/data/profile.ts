@@ -5,12 +5,13 @@ import type {
   TimelineItem,
   ToolTag,
 } from '../types/portfolio';
+import { resolveAssetUrl } from '../utils/assetUrl';
 
 export const CONTACT_LINKS: ContactLinks = {
   email: 'deniz233@outlook.fr',
   linkedinUrl: 'https://www.linkedin.com/in/deniz-yalcinkaya-b23651359',
   githubUrl: 'https://github.com/YalcinkayaDeniz',
-  cvUrl: './docs/CV_YALCINKAYA_Deniz.pdf',
+  cvUrl: resolveAssetUrl('./docs/CV_YALCINKAYA_Deniz.pdf'),
   cvDownloadName: 'CV_YALCINKAYA_Deniz.pdf',
 };
 
@@ -52,7 +53,7 @@ export const PROFILE_DATA: ProfileData = {
   ],
   languages: ['Bilingue Turc-Français', 'Anglais technique'],
   mobility: 'Permis B & Permis Côtier',
-  geiiLogoUrl: './images/logogeii.png',
+  geiiLogoUrl: resolveAssetUrl('./images/logogeii.png'),
 };
 
 export const TIMELINE_ITEMS: TimelineItem[] = [

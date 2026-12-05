@@ -10,6 +10,7 @@ import type {
   ToolTag,
 } from '../types/portfolio';
 import { PROFILE_DATA } from './profile';
+import { resolveAssetUrl } from '../utils/assetUrl';
 
 export const PROFILE_DATA_EN: ProfileData = {
   ...PROFILE_DATA,
@@ -750,7 +751,7 @@ export const BUT3_BLOCKS_EN: Record<
   },
 };
 
-export const AC_FICHES_EN: Record<
+const RAW_AC_FICHES_EN: Record<
   string,
   Pick<
     AcFiche,
@@ -1251,7 +1252,29 @@ export const AC_FICHES_EN: Record<
   },
 };
 
-export const PERSO_TERRAIN_GALLERY_FR: ProjectImage[] = [
+export const AC_FICHES_EN: Record<
+  string,
+  Pick<
+    AcFiche,
+    'title' | 'levelLabel' | 'justification' | 'improvementAxes' | 'traces'
+  >
+> = Object.fromEntries(
+  Object.entries(RAW_AC_FICHES_EN).map(([code, item]) => [
+    code,
+    {
+      ...item,
+      traces: item.traces.map((trace) => ({
+        ...trace,
+        images: trace.images.map((img) => ({
+          ...img,
+          src: resolveAssetUrl(img.src),
+        })),
+      })),
+    },
+  ])
+);
+
+const RAW_PERSO_TERRAIN_GALLERY_FR: ProjectImage[] = [
   {
     src: './images/perso/pv-installation-3kw.jpg',
     alt: 'Installation photovoltaïque personnelle de 3 kW (6 panneaux au sol)',
@@ -1278,7 +1301,7 @@ export const PERSO_TERRAIN_GALLERY_FR: ProjectImage[] = [
   },
 ];
 
-export const PERSO_TERRAIN_GALLERY_EN: ProjectImage[] = [
+const RAW_PERSO_TERRAIN_GALLERY_EN: ProjectImage[] = [
   {
     src: './images/perso/pv-installation-3kw.jpg',
     alt: 'Personal 3 kW photovoltaic array (6 ground-mounted panels)',
@@ -1304,3 +1327,15 @@ export const PERSO_TERRAIN_GALLERY_EN: ProjectImage[] = [
       'ESP32 Display (3D enclosure): GRID / SOLAR / CONSO J power on I2C screen + LEDs',
   },
 ];
+
+export const PERSO_TERRAIN_GALLERY_FR: ProjectImage[] =
+  RAW_PERSO_TERRAIN_GALLERY_FR.map((img) => ({
+    ...img,
+    src: resolveAssetUrl(img.src),
+  }));
+
+export const PERSO_TERRAIN_GALLERY_EN: ProjectImage[] =
+  RAW_PERSO_TERRAIN_GALLERY_EN.map((img) => ({
+    ...img,
+    src: resolveAssetUrl(img.src),
+  }));

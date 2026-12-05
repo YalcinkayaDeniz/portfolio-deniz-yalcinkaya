@@ -5,6 +5,7 @@ import { useLanguage } from '../../contexts/LanguageContext';
 import { useTheme } from '../../contexts/ThemeContext';
 import { UI_TEXT } from '../../data/i18n';
 import { CONTACT_LINKS, PROFILE_DATA } from '../../data/profile';
+import { buildAppHref } from '../../hooks/usePortfolioRoute';
 import type { NavRoute } from '../../types/portfolio';
 
 export interface NavbarProps {
@@ -29,10 +30,14 @@ export const Navbar: React.FC<NavbarProps> = ({ activeRoute, onNavigate }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const navItems: NavItemConfig[] = [
-    { route: 'accueil', label: t.nav.home, href: '#/accueil' },
-    { route: 'projets', label: t.nav.projects, href: '#/projets' },
-    { route: 'competences', label: t.nav.competences, href: '#/competences' },
-    { route: 'contact', label: t.nav.contact, href: '#/contact' },
+    { route: 'accueil', label: t.nav.home, href: buildAppHref('') },
+    { route: 'projets', label: t.nav.projects, href: buildAppHref('projets') },
+    {
+      route: 'competences',
+      label: t.nav.competences,
+      href: buildAppHref('competences'),
+    },
+    { route: 'contact', label: t.nav.contact, href: buildAppHref('contact') },
   ];
 
   useEffect(() => {
@@ -82,7 +87,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeRoute, onNavigate }) => {
         <div className="mx-auto flex h-full max-w-[1400px] items-center justify-between gap-2 px-3 sm:px-6">
           {/* Gauche : Monogramme géométrique DY + Identité */}
           <a
-            href="#/accueil"
+            href={buildAppHref('')}
             onClick={(e) => handleLinkClick(e, 'accueil')}
             aria-label={t.nav.backHomeAria}
             className="group flex shrink-0 items-center gap-2.5 rounded-full py-1 pr-2 text-left transition-opacity hover:opacity-90 sm:gap-3"
