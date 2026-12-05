@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { CompetenceName, NavRoute } from '../types/portfolio';
+import type {
+  CompetenceName,
+  CompetenceSectionTab,
+  NavRoute,
+} from '../types/portfolio';
 
-export type ProjectFilterCategory = 'all' | 'sae' | 'naval';
+export type ProjectFilterCategory = 'all' | 'sae' | 'naval' | 'perso';
 export type CompetenceFilterName = 'all' | CompetenceName;
 export type CompetenceFilterLevel = 'all' | 'BUT1' | 'BUT2' | 'BUT3';
 
@@ -13,6 +17,8 @@ export interface PortfolioRouteState {
   toolId: string | null;
   competenceFilter: CompetenceFilterName;
   levelFilter: CompetenceFilterLevel;
+  blockId: string | null;
+  section: CompetenceSectionTab;
 }
 
 export interface GoProjectsOptions {
@@ -23,6 +29,8 @@ export interface GoProjectsOptions {
 export interface GoCompetencesOptions {
   competence?: string;
   level?: string;
+  blockId?: string | null;
+  section?: CompetenceSectionTab;
 }
 
 const VALID_COMPETENCES: readonly CompetenceName[] = [
@@ -47,12 +55,19 @@ const DEFAULT_ROUTE_STATE: PortfolioRouteState = {
   toolId: null,
   competenceFilter: 'all',
   levelFilter: 'all',
+  blockId: null,
+  section: 'all',
 };
 
 function normalizeProjectCategory(
   value: string | null
 ): ProjectFilterCategory {
-  if (value === 'sae' || value === 'naval' || value === 'all') {
+  if (
+    value === 'sae' ||
+    value === 'naval' ||
+    value === 'perso' ||
+    value === 'all'
+  ) {
     return value;
   }
   return 'all';
@@ -84,6 +99,15 @@ function normalizeLevelFilter(value: string | null): CompetenceFilterLevel {
   return VALID_LEVELS.includes(value as CompetenceFilterLevel)
     ? (value as CompetenceFilterLevel)
     : 'all';
+}
+
+function normalizeCompetenceSection(
+  value: string | null
+): CompetenceSectionTab {
+  if (value === 'blocks' || value === 'tools' || value === 'all') {
+    return value;
+  }
+  return 'all';
 }
 
 export function parsePortfolioHash(rawHash: string): PortfolioRouteState {
@@ -120,11 +144,19 @@ export function parsePortfolioHash(rawHash: string): PortfolioRouteState {
         acCode,
         competenceFilter: normalizeCompetenceFilter(params.get('comp')),
         levelFilter: normalizeLevelFilter(params.get('level')),
+        blockId: params.get('block')
+          ? decodeURIComponent(params.get('block')!)
+          : null,
+        section: normalizeCompetenceSection(params.get('tab')),
       };
     }
 
     case 'projets-perso':
-      return { ...DEFAULT_ROUTE_STATE, route: 'projets-perso' };
+      return {
+        ...DEFAULT_ROUTE_STATE,
+        route: 'projets',
+        projectCategory: 'perso',
+      };
 
     case 'contact':
       return { ...DEFAULT_ROUTE_STATE, route: 'contact' };
@@ -142,8 +174,6 @@ function buildRouteHash(route: NavRoute): string {
       return '#/projets';
     case 'competences':
       return '#/competences';
-    case 'projets-perso':
-      return '#/projets-perso';
     case 'contact':
       return '#/contact';
   }
@@ -265,6 +295,12 @@ export function usePortfolioRoute() {
       if (options?.level && options.level !== 'all') {
         params.set('level', options.level);
       }
+      if (options?.blockId) {
+        params.set('block', options.blockId);
+      }
+      if (options?.section && options.section !== 'all') {
+        params.set('tab', options.section);
+      }
       const query = params.toString();
       navigateToHash(query ? `#/competences?${query}` : '#/competences');
     },
@@ -277,10 +313,6 @@ export function usePortfolioRoute() {
     },
     [navigateToHash]
   );
-
-  const goPersoProjects = useCallback(() => {
-    navigateToHash('#/projets-perso');
-  }, [navigateToHash]);
 
   const goContact = useCallback(() => {
     navigateToHash('#/contact');
@@ -309,7 +341,6 @@ export function usePortfolioRoute() {
     goProjectDetail,
     goCompetences,
     goAcDetail,
-    goPersoProjects,
     goContact,
     goBack,
   };

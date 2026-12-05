@@ -1,24 +1,24 @@
-import React, { useState } from 'react';
-import { ArrowUpRight, ChevronDown, Leaf, Wrench } from 'lucide-react';
-import type { Project, ProjectCategory } from '../../types/portfolio';
+import React, { useMemo, useState } from 'react';
+import { ArrowUpRight, Award, ChevronDown, Leaf, Wrench } from 'lucide-react';
+import { useLanguage } from '../../contexts/LanguageContext';
+import {
+  UI_TEXT,
+  getCategoryLabel,
+  getCompetenceDisplayName,
+} from '../../data/i18n';
+import { getLocalizedCompetenceBlocksForProject } from '../../data/localized';
+import type {
+  CompetenceBlock,
+  Project,
+  ProjectCategory,
+} from '../../types/portfolio';
 
 export interface ExpandableProjectCardProps {
   project: Project;
   onSelectProject: (projectId: string) => void;
-  onSelectAc: (acCode: string) => void;
+  onSelectCompetence: (block: CompetenceBlock) => void;
   onOpenSynergy?: () => void;
   className?: string;
-}
-
-function getCategoryLabel(category: ProjectCategory): string {
-  switch (category) {
-    case 'sae':
-      return 'SAÉ IUT';
-    case 'naval':
-      return 'Alternance Naval Group';
-    case 'perso':
-      return 'Projet Perso';
-  }
 }
 
 function getCategoryBadgeClass(category: ProjectCategory): string {
@@ -36,11 +36,18 @@ function getCategoryBadgeClass(category: ProjectCategory): string {
 export const ExpandableProjectCard: React.FC<ExpandableProjectCardProps> = ({
   project,
   onSelectProject,
-  onSelectAc,
+  onSelectCompetence,
   onOpenSynergy,
   className = '',
 }) => {
+  const { lang } = useLanguage();
+  const t = UI_TEXT[lang].projectCard;
   const [isOpen, setIsOpen] = useState(false);
+
+  const linkedCompetences = useMemo(
+    () => getLocalizedCompetenceBlocksForProject(project.id, lang),
+    [project.id, lang]
+  );
 
   const handleToggleCard = () => {
     setIsOpen((prev) => !prev);
@@ -56,14 +63,16 @@ export const ExpandableProjectCard: React.FC<ExpandableProjectCardProps> = ({
     }
   };
 
-  const hasSynergy = Boolean(project.synergyProjectIds?.length);
+  const hasSynergy =
+    project.category === 'perso' && Boolean(project.synergyProjectIds?.length);
+  const categoryLabel = getCategoryLabel(project.category, lang, 'medium');
 
   return (
     <article
       role="button"
       tabIndex={0}
       aria-expanded={isOpen}
-      aria-label={`${project.title} — ${getCategoryLabel(project.category)}. Cliquer pour déployer l’aperçu ou accéder à l’étude de cas.`}
+      aria-label={`${project.title} — ${categoryLabel}`}
       onClick={handleToggleCard}
       onKeyDown={handleKeyDown}
       className={`crow sl group select-none ${isOpen ? 'is-open' : ''} ${className}`}
@@ -112,7 +121,7 @@ export const ExpandableProjectCard: React.FC<ExpandableProjectCardProps> = ({
                 project.category
               )}`}
             >
-              {getCategoryLabel(project.category)}
+              {categoryLabel}
             </span>
             <span className="hidden rounded-full border border-white/12 bg-black/45 px-2.5 py-0.5 text-[11px] text-[#bcb6ad] sm:inline-flex">
               {project.year}
@@ -145,7 +154,7 @@ export const ExpandableProjectCard: React.FC<ExpandableProjectCardProps> = ({
         <div className="min-w-0 flex-1">
           <div className="mb-1 flex items-center gap-2 sm:hidden">
             <span className="font-display text-[11px] font-medium tracking-[0.14em] text-[#e2c08a]">
-              {project.indexLabel} · {getCategoryLabel(project.category)}
+              {project.indexLabel} · {categoryLabel}
             </span>
             <ChevronDown
               className={`h-3.5 w-3.5 text-[#bcb6ad] transition-transform duration-300 ${
@@ -160,20 +169,24 @@ export const ExpandableProjectCard: React.FC<ExpandableProjectCardProps> = ({
           </p>
         </div>
 
-        {/* Right: Clickable AC badges + optional Synergy badge + Étude de cas button */}
+        {/* Right: Clickable Competence badges + optional Synergy badge + Étude de cas button */}
         <div className="flex flex-wrap items-center gap-1.5 sm:justify-end sm:gap-2">
-          {project.acCodes.map((code) => (
+          {linkedCompetences.map((block) => (
             <button
-              key={code}
+              key={block.id}
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
-                onSelectAc(code);
+                onSelectCompetence(block);
               }}
-              title={`Ouvrir la fiche compétence ${code}`}
-              className="rounded-full border border-[#e2c08a]/40 bg-[#d57a2a]/15 px-2.5 py-1 text-[11px] font-medium tracking-wide text-[#e2c08a] transition-colors hover:border-[#e2c08a] hover:bg-[#e2c08a] hover:text-[#070504]"
+              title={`${block.title} — ${t.viewSkillTooltip}`}
+              className="inline-flex items-center gap-1 rounded-full border border-[#e2c08a]/40 bg-[#d57a2a]/15 px-2.5 py-1 text-[11px] font-medium tracking-wide text-[#e2c08a] transition-colors hover:border-[#e2c08a] hover:bg-[#e2c08a] hover:text-[#070504]"
             >
-              {code}
+              <Award className="h-3 w-3" aria-hidden="true" />
+              <span>
+                {getCompetenceDisplayName(block.competence, lang)} ·{' '}
+                {t.levelShort} {block.levelNumber}
+              </span>
             </button>
           ))}
 
@@ -187,7 +200,7 @@ export const ExpandableProjectCard: React.FC<ExpandableProjectCardProps> = ({
               className="inline-flex items-center gap-1 rounded-full border border-emerald-400/50 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-medium text-emerald-300 transition-colors hover:border-emerald-300 hover:bg-emerald-400 hover:text-[#070504]"
             >
               <Leaf className="h-3 w-3" aria-hidden="true" />
-              <span>Synergie Solaire/IoT ↗</span>
+              <span>{t.synergyBtn}</span>
             </button>
           )}
 
@@ -199,7 +212,7 @@ export const ExpandableProjectCard: React.FC<ExpandableProjectCardProps> = ({
             }}
             className="btn-pill btn-pill-solid ml-auto px-3.5 py-1.5 text-xs sm:ml-1 sm:px-4 sm:py-2"
           >
-            <span>Étude de cas</span>
+            <span>{t.caseStudy}</span>
             <ArrowUpRight className="sl-arrow h-3.5 w-3.5" aria-hidden="true" />
           </button>
         </div>

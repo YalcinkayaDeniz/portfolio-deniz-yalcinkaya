@@ -1,6 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import {
-  Anchor,
   ArrowRight,
   ArrowUpRight,
   Award,
@@ -8,40 +7,35 @@ import {
   Compass,
   Download,
   FileText,
-  GraduationCap,
-  Layers,
-  ShieldCheck,
-  Sparkles,
   UserCheck,
-  Wrench,
 } from 'lucide-react';
 import { HeroSection } from '../components/hero/HeroSection';
 import { ExpandableProjectCard } from '../components/projects/ExpandableProjectCard';
 import { Reveal } from '../components/ui/Reveal';
+import { useLanguage } from '../contexts/LanguageContext';
+import { UI_TEXT } from '../data/i18n';
 import {
-  CONTACT_LINKS,
-  PROFILE_DATA,
-  QUICK_ACCESS_CARDS,
-  TIMELINE_ITEMS,
-  TOOL_TAGS,
-} from '../data/profile';
-import {
-  getAcsForTool,
-  getProjectById,
-  getProjectsForTool,
-} from '../data/relations';
+  getLocalizedProfile,
+  getLocalizedProjectById,
+  getLocalizedQuickAccess,
+  getLocalizedTimeline,
+} from '../data/localized';
+import { CONTACT_LINKS } from '../data/profile';
 import type {
   GoCompetencesOptions,
   GoProjectsOptions,
 } from '../hooks/usePortfolioRoute';
-import type { Project, QuickAccessCard } from '../types/portfolio';
+import type {
+  CompetenceBlock,
+  Project,
+  QuickAccessCard,
+} from '../types/portfolio';
 
 export interface HomePageProps {
   onGoProjects: (options?: GoProjectsOptions) => void;
   onSelectProject: (projectId: string) => void;
   onGoCompetences: (options?: GoCompetencesOptions) => void;
-  onSelectAc: (acCode: string) => void;
-  onGoPersoProjects: () => void;
+  onSelectCompetence: (block: CompetenceBlock) => void;
   onGoContact: () => void;
 }
 
@@ -55,51 +49,32 @@ export const HomePage: React.FC<HomePageProps> = ({
   onGoProjects,
   onSelectProject,
   onGoCompetences,
-  onSelectAc,
-  onGoPersoProjects,
+  onSelectCompetence,
   onGoContact,
 }) => {
-  const [selectedToolId, setSelectedToolId] = useState<string>(
-    TOOL_TAGS[0]?.id ?? 'kicad-pcb'
-  );
-
-  const selectedTool = useMemo(
-    () => TOOL_TAGS.find((t) => t.id === selectedToolId) ?? TOOL_TAGS[0],
-    [selectedToolId]
-  );
-
-  const toolProjects = useMemo(
-    () => (selectedTool ? getProjectsForTool(selectedTool.id) : []),
-    [selectedTool]
-  );
-
-  const toolAcs = useMemo(
-    () => (selectedTool ? getAcsForTool(selectedTool.id) : []),
-    [selectedTool]
-  );
+  const { lang } = useLanguage();
+  const t = UI_TEXT[lang];
+  const profile = getLocalizedProfile(lang);
+  const timelineItems = getLocalizedTimeline(lang);
+  const quickAccessCards = getLocalizedQuickAccess(lang);
 
   const signatureProjects = useMemo(
     () =>
-      SIGNATURE_PROJECT_IDS.map((id) => getProjectById(id)).filter(
+      SIGNATURE_PROJECT_IDS.map((id) => getLocalizedProjectById(id, lang)).filter(
         (p): p is Project => Boolean(p)
       ),
-    []
+    [lang]
   );
 
   const handleQuickAccess = (card: QuickAccessCard) => {
     switch (card.route) {
       case 'projets':
         onGoProjects(
-          card.categoryFilter && card.categoryFilter !== 'perso'
-            ? { category: card.categoryFilter }
-            : undefined
+          card.categoryFilter ? { category: card.categoryFilter } : undefined
         );
         break;
       case 'competences':
         onGoCompetences();
-        break;
-      case 'projets-perso':
-        onGoPersoProjects();
         break;
       case 'contact':
         onGoContact();
@@ -119,167 +94,209 @@ export const HomePage: React.FC<HomePageProps> = ({
 
       <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-16 px-4 pt-8 pb-8 sm:px-8 lg:gap-20 lg:px-12">
         {/* ============================================================
-            PLAQUE 01 · IDENTITÉ & ALTERNANCE NAVAL GROUP
+            PLAQUE 01 · MON PARCOURS — FRISE CHRONOLOGIQUE (LYCÉE → AUJOURD'HUI)
         ============================================================ */}
         <Reveal>
           <section
             aria-labelledby="plaque-01-title"
             className="svc-plaque p-6 sm:p-10 lg:p-12"
           >
-            <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-6">
-              <div>
+            {/* En-tête compact identité & objectif */}
+            <div className="mb-8 flex flex-wrap items-start justify-between gap-6 border-b border-white/10 pb-6">
+              <div className="max-w-3xl">
                 <p className="micro-label text-[#e2c08a]">
-                  01 · IDENTITÉ, FORMATION &amp; ALTERNANCE
+                  {t.home.plaque01Eyebrow}
                 </p>
                 <h2 id="plaque-01-title" className="section-h2 mt-2 text-white">
-                  {PROFILE_DATA.fullName}{' '}
-                  <span className="text-[#bcb6ad] font-normal text-2xl sm:text-3xl">
-                    · {PROFILE_DATA.age} ans
+                  {profile.fullName}{' '}
+                  <span className="text-2xl font-normal text-[#bcb6ad] sm:text-3xl">
+                    · {profile.age} {t.home.yearsOld}
                   </span>
                 </h2>
-              </div>
-
-              <div className="flex items-center gap-3 rounded-2xl border border-white/12 bg-white/[0.04] px-4 py-2.5">
-                <img
-                  src={PROFILE_DATA.geiiLogoUrl}
-                  alt="Logo IUT de Toulon GEII"
-                  className="h-8 w-auto object-contain brightness-110"
-                  loading="lazy"
-                />
-                <div className="text-xs leading-tight text-[#bcb6ad]">
-                  <p className="font-medium text-white">IUT de Toulon</p>
-                  <p>Département GEII · {PROFILE_DATA.period}</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-              {/* Colonne gauche : Formation & Objectif */}
-              <div className="flex flex-col justify-between gap-6 lg:col-span-6">
-                <div className="glass rounded-3xl p-5 sm:p-6">
-                  <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#e2c08a]">
-                    <GraduationCap className="h-4 w-4" aria-hidden="true" />
-                    <span>Cursus universitaire</span>
-                  </div>
-                  <p className="font-display text-lg font-medium text-white sm:text-xl">
-                    {PROFILE_DATA.formation}
-                  </p>
-                  <p className="mt-1 text-sm font-medium text-[#e2c08a]">
-                    {PROFILE_DATA.parcours}
-                  </p>
-                  <p className="mt-1 text-xs text-[#bcb6ad]">
-                    {PROFILE_DATA.school}
-                  </p>
-
-                  <div className="mt-5 border-t border-white/10 pt-4">
-                    <p className="micro-label mb-2 text-[0.65rem] text-[#e2c08a]">
-                      Objectif professionnel
-                    </p>
-                    <p className="text-sm leading-relaxed text-[#bcb6ad]">
-                      {PROFILE_DATA.objective}
-                    </p>
-                  </div>
-                </div>
+                <p className="mt-3 text-sm leading-relaxed text-[#bcb6ad] sm:text-base">
+                  {profile.objective}
+                </p>
 
                 {/* Badges authentiques */}
-                <div className="flex flex-wrap gap-2">
-                  {PROFILE_DATA.certifications.map((cert) => (
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {profile.certifications.map((cert) => (
                     <span
                       key={cert}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-[#e2c08a]/35 bg-[#d57a2a]/12 px-3 py-1.5 text-xs font-medium text-[#e2c08a]"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[#e2c08a]/35 bg-[#d57a2a]/12 px-3 py-1 text-xs font-medium text-[#e2c08a]"
                     >
                       <Award className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>{cert}</span>
                     </span>
                   ))}
-                  {PROFILE_DATA.languages.map((lang) => (
+                  {profile.languages.map((l) => (
                     <span
-                      key={lang}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3 py-1.5 text-xs text-white/90"
+                      key={l}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3 py-1 text-xs text-white/90"
                     >
-                      {lang}
+                      {l}
                     </span>
                   ))}
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3 py-1.5 text-xs text-white/90">
-                    {PROFILE_DATA.mobility}
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3 py-1 text-xs text-white/90">
+                    {profile.mobility}
                   </span>
                 </div>
               </div>
 
-              {/* Colonne droite : Alternance Naval Group & Encadrement */}
-              <div className="flex flex-col gap-5 lg:col-span-6">
-                <div className="glass plaque-ring rounded-3xl p-5 sm:p-6">
-                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#e2c08a]">
-                      <Anchor className="h-4 w-4" aria-hidden="true" />
-                      <span>Alternance en entreprise</span>
-                    </div>
-                    <span className="rounded-full border border-[#d57a2a]/45 bg-[#d57a2a]/15 px-2.5 py-0.5 text-[11px] font-medium text-[#e2c08a]">
-                      Département 2EA
-                    </span>
-                  </div>
-
-                  <h3 className="font-display text-lg font-medium text-white sm:text-xl">
-                    {PROFILE_DATA.alternance.company}
-                  </h3>
-                  <p className="mt-1 text-sm font-medium text-[#e2c08a]">
-                    {PROFILE_DATA.alternance.department}
+              <div className="flex shrink-0 items-center gap-3 rounded-2xl border border-white/12 bg-white/[0.04] px-4 py-2.5">
+                <img
+                  src={profile.geiiLogoUrl}
+                  alt={t.footer.geiiLogoAlt}
+                  className="h-8 w-auto object-contain brightness-110"
+                  loading="lazy"
+                />
+                <div className="text-xs leading-tight text-[#bcb6ad]">
+                  <p className="font-medium text-white">{t.home.iutName}</p>
+                  <p>
+                    {t.home.geiiPeriod} · {profile.period}
                   </p>
-                  <p className="mt-1 text-sm text-white/90">
-                    {PROFILE_DATA.alternance.service}
-                  </p>
-                  <p className="mt-3 text-xs leading-relaxed text-[#bcb6ad]">
-                    {PROFILE_DATA.alternance.scope}
-                  </p>
-
-                  {/* Encadrement explicite */}
-                  <div className="mt-5 grid grid-cols-1 gap-3 border-t border-white/10 pt-4 sm:grid-cols-2">
-                    <div className="rounded-2xl border border-white/10 bg-black/35 px-3.5 py-3">
-                      <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.12em] text-[#928b81]">
-                        <UserCheck
-                          className="h-3.5 w-3.5 text-[#d57a2a]"
-                          aria-hidden="true"
-                        />
-                        <span>Tuteur entreprise</span>
-                      </div>
-                      <p className="mt-1 font-display text-sm font-medium text-white">
-                        {PROFILE_DATA.supervision.companyTutor}
-                      </p>
-                    </div>
-                    <div className="rounded-2xl border border-white/10 bg-black/35 px-3.5 py-3">
-                      <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.12em] text-[#928b81]">
-                        <BookOpen
-                          className="h-3.5 w-3.5 text-[#e2c08a]"
-                          aria-hidden="true"
-                        />
-                        <span>Tutrice universitaire</span>
-                      </div>
-                      <p className="mt-1 font-display text-sm font-medium text-white">
-                        {PROFILE_DATA.supervision.universityTutor}
-                      </p>
-                    </div>
-                  </div>
                 </div>
-
-                {/* Points clés d'intervention */}
-                <ul className="glass space-y-2 rounded-3xl p-5 text-xs leading-relaxed text-[#bcb6ad] sm:text-sm">
-                  {PROFILE_DATA.highlights.map((item) => (
-                    <li key={item} className="flex gap-2.5">
-                      <ShieldCheck
-                        className="mt-0.5 h-4 w-4 shrink-0 text-[#d57a2a]"
-                        aria-hidden="true"
-                      />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
               </div>
+            </div>
+
+            {/* Frise chronologique connectée : Horizontale sur Desktop (lg), Verticale sur Mobile/Tablette */}
+            <div className="relative">
+              {/* Axe horizontal desktop */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute left-[12.5%] right-[12.5%] top-[44px] hidden h-[2px] bg-gradient-to-r from-[#928b81]/40 via-[#d57a2a] to-[#e2c08a] lg:block"
+              />
+
+              {/* Axe vertical mobile/tablette */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute bottom-6 left-5 top-4 w-[2px] bg-gradient-to-b from-[#928b81]/40 via-[#d57a2a] to-[#e2c08a] lg:hidden"
+              />
+
+              <ol className="grid grid-cols-1 gap-6 lg:grid-cols-4 lg:gap-4">
+                {timelineItems.map((item, idx) => {
+                  const isToday = item.id === 'but3-objectif';
+                  const isAlternance = item.id === 'but2-alternance';
+                  return (
+                    <li
+                      key={item.id}
+                      className="relative flex flex-col pl-14 lg:items-center lg:pl-0"
+                    >
+                      {/* Période au-dessus du nœud (desktop) */}
+                      <span className="mb-2 hidden font-display text-xs font-semibold tracking-[0.16em] text-[#e2c08a] lg:block">
+                        {item.period}
+                      </span>
+
+                      {/* Nœud sur l'axe */}
+                      <div className="absolute left-0 top-1 flex h-10 w-10 items-center justify-center lg:relative lg:left-auto lg:top-auto">
+                        {isToday && (
+                          <span
+                            aria-hidden="true"
+                            className="absolute inset-0 animate-ping rounded-full bg-[#e2c08a]/25"
+                          />
+                        )}
+                        <span
+                          className={`relative z-10 flex h-9 w-9 items-center justify-center rounded-full border font-display text-xs font-semibold transition-transform ${
+                            isToday
+                              ? 'timeline-today-node'
+                              : isAlternance
+                                ? 'border-[#d57a2a] bg-[#1d120b] text-[#e2c08a]'
+                                : 'border-white/25 bg-[#120d0a] text-white/90'
+                          }`}
+                        >
+                          0{idx + 1}
+                        </span>
+                      </div>
+
+                      {/* Connecteur vertical court sur desktop */}
+                      <span
+                        aria-hidden="true"
+                        className="hidden h-5 w-[1.5px] bg-[#928b81]/35 lg:block"
+                      />
+
+                      {/* Carte jalon */}
+                      <article
+                        className={`glass flex w-full flex-1 flex-col justify-between rounded-3xl p-5 transition-colors hover:border-white/30 ${
+                          isToday || isAlternance ? 'plaque-ring' : ''
+                        }`}
+                      >
+                        <div>
+                          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                            <span className="font-display text-xs font-semibold tracking-[0.14em] text-[#e2c08a] lg:hidden">
+                              {item.period}
+                            </span>
+                            {item.badge && (
+                              <span
+                                className={`rounded-full border px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-[0.1em] ${
+                                  isToday
+                                    ? 'border-[#e2c08a] bg-[#e2c08a]/20 text-[#e2c08a]'
+                                    : isAlternance
+                                      ? 'border-[#d57a2a]/50 bg-[#d57a2a]/20 text-[#e2c08a]'
+                                      : 'border-white/15 bg-white/[0.05] text-[#bcb6ad]'
+                                }`}
+                              >
+                                {item.badge}
+                              </span>
+                            )}
+                          </div>
+
+                          <h3 className="font-display text-base font-medium leading-snug text-white sm:text-lg">
+                            {item.title}
+                          </h3>
+                          <p className="mt-1.5 text-xs font-medium text-[#e2c08a]">
+                            {item.organization}
+                          </p>
+                          <p className="text-[11px] text-[#928b81]">
+                            {item.location}
+                          </p>
+                        </div>
+
+                        <p className="mt-4 border-t border-white/10 pt-3 text-xs leading-relaxed text-[#bcb6ad]">
+                          {item.description}
+                        </p>
+                      </article>
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
+
+            {/* Rappel discret encadrement */}
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-black/30 px-4 py-3 text-xs text-[#bcb6ad]">
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
+                <span className="inline-flex items-center gap-1.5">
+                  <UserCheck
+                    className="h-3.5 w-3.5 text-[#d57a2a]"
+                    aria-hidden="true"
+                  />
+                  <span>
+                    {t.home.companyTutorLabel}{' '}
+                    <strong className="font-medium text-white">
+                      {profile.supervision.companyTutor}
+                    </strong>
+                  </span>
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <BookOpen
+                    className="h-3.5 w-3.5 text-[#e2c08a]"
+                    aria-hidden="true"
+                  />
+                  <span>
+                    {t.home.universityTutorLabel}{' '}
+                    <strong className="font-medium text-white">
+                      {profile.supervision.universityTutor}
+                    </strong>
+                  </span>
+                </span>
+              </div>
+              <span className="text-[11px] text-[#928b81]">
+                {profile.alternance.department} · {t.home.navalDeptLabel}
+              </span>
             </div>
           </section>
         </Reveal>
 
         {/* ============================================================
-            PLAQUE 02 · PARCOURS & FORMATION (TIMELINE 4 JALONS)
+            PLAQUE 02 · ACCÈS RAPIDES CLÉS
         ============================================================ */}
         <Reveal delay={60}>
           <section
@@ -289,91 +306,19 @@ export const HomePage: React.FC<HomePageProps> = ({
             <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
               <div>
                 <p className="micro-label text-[#e2c08a]">
-                  02 · PARCOURS &amp; FORMATION
+                  {t.home.plaque02Eyebrow}
                 </p>
                 <h2 id="plaque-02-title" className="section-h2 mt-2 text-white">
-                  De la STI2D SIN au BUT 3 GEII (AII)
-                </h2>
-              </div>
-              <span className="rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1 text-xs text-[#bcb6ad]">
-                4 jalons · 2024 → 2027
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-              {TIMELINE_ITEMS.map((item, idx) => {
-                const isAlternance = item.id === 'but2-alternance';
-                return (
-                  <article
-                    key={item.id}
-                    className={`glass flex flex-col justify-between rounded-3xl p-5 transition-colors hover:border-white/30 ${
-                      isAlternance ? 'plaque-ring' : ''
-                    }`}
-                  >
-                    <div>
-                      <div className="mb-3 flex items-center justify-between gap-2">
-                        <span className="font-display text-xs font-semibold tracking-[0.16em] text-[#e2c08a]">
-                          0{idx + 1} · {item.period}
-                        </span>
-                        {item.badge && (
-                          <span
-                            className={`rounded-full border px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-[0.1em] ${
-                              isAlternance
-                                ? 'border-[#e2c08a]/50 bg-[#d57a2a]/20 text-[#e2c08a]'
-                                : 'border-white/15 bg-white/[0.05] text-[#bcb6ad]'
-                            }`}
-                          >
-                            {item.badge}
-                          </span>
-                        )}
-                      </div>
-
-                      <h3 className="font-display text-base font-medium leading-snug text-white sm:text-lg">
-                        {item.title}
-                      </h3>
-                      <p className="mt-1.5 text-xs font-medium text-[#e2c08a]">
-                        {item.organization}
-                      </p>
-                      <p className="text-[11px] text-[#928b81]">
-                        {item.location}
-                      </p>
-                    </div>
-
-                    <p className="mt-4 border-t border-white/10 pt-3 text-xs leading-relaxed text-[#bcb6ad]">
-                      {item.description}
-                    </p>
-                  </article>
-                );
-              })}
-            </div>
-          </section>
-        </Reveal>
-
-        {/* ============================================================
-            PLAQUE 03 · ACCÈS RAPIDES CLÉS (CARTES .glass + .plaque-ring)
-        ============================================================ */}
-        <Reveal delay={80}>
-          <section
-            aria-labelledby="plaque-03-title"
-            className="svc-plaque p-6 sm:p-10 lg:p-12"
-          >
-            <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <p className="micro-label text-[#e2c08a]">
-                  03 · ACCÈS RAPIDES CLÉS
-                </p>
-                <h2 id="plaque-03-title" className="section-h2 mt-2 text-white">
-                  Explorer le portfolio en 1 clic
+                  {t.home.plaque02Title}
                 </h2>
               </div>
               <p className="max-w-md text-xs text-[#bcb6ad] sm:text-sm">
-                Navigation directe vers les compétences BUT GEII, les missions
-                Naval Group, les SAÉ IUT, l’écosystème solaire 3 kW et le CV.
+                {t.home.plaque02Desc}
               </p>
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {QUICK_ACCESS_CARDS.map((card, idx) => (
+              {quickAccessCards.map((card, idx) => (
                 <button
                   key={card.id}
                   type="button"
@@ -402,7 +347,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   </div>
 
                   <div className="mt-4 flex items-center gap-1.5 border-t border-white/10 pt-3 text-xs font-medium text-white/90">
-                    <span>Accéder à la rubrique</span>
+                    <span>{t.home.accessCardCta}</span>
                     <ArrowRight
                       className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1"
                       aria-hidden="true"
@@ -420,10 +365,10 @@ export const HomePage: React.FC<HomePageProps> = ({
                 </span>
                 <div>
                   <p className="micro-label text-[0.65rem] text-[#e2c08a]">
-                    DOSSIER CANDIDATURE · DOCUMENT OFFICIEL
+                    {t.home.cvEyebrow}
                   </p>
                   <h3 className="font-display text-base font-medium text-white sm:text-lg">
-                    Télécharger le CV complet de {PROFILE_DATA.fullName} (PDF)
+                    {t.home.cvTitlePrefix} {profile.fullName} (PDF)
                   </h3>
                 </div>
               </div>
@@ -435,14 +380,14 @@ export const HomePage: React.FC<HomePageProps> = ({
                   className="btn-pill btn-pill-solid text-xs sm:text-sm"
                 >
                   <Download className="h-4 w-4" aria-hidden="true" />
-                  <span>Télécharger le CV (PDF)</span>
+                  <span>{t.home.downloadCvBtn}</span>
                 </a>
                 <button
                   type="button"
                   onClick={onGoContact}
                   className="btn-pill text-xs sm:text-sm"
                 >
-                  <span>Page Contact &amp; Aperçu</span>
+                  <span>{t.home.contactPreviewBtn}</span>
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
@@ -451,184 +396,28 @@ export const HomePage: React.FC<HomePageProps> = ({
         </Reveal>
 
         {/* ============================================================
-            PLAQUE 04 · OUTILS & COMPÉTENCES PRO (9 TAGS INTERACTIFS)
+            PLAQUE 03 · APERÇU PROJETS SIGNATURES
         ============================================================ */}
-        <Reveal delay={100}>
+        <Reveal delay={90}>
           <section
-            aria-labelledby="plaque-04-title"
-            className="svc-plaque p-6 sm:p-10 lg:p-12"
-          >
-            <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <p className="micro-label text-[#e2c08a]">
-                  04 · OUTILS &amp; COMPÉTENCES PRO
-                </p>
-                <h2 id="plaque-04-title" className="section-h2 mt-2 text-white">
-                  Maillage technique interactif
-                </h2>
-              </div>
-              <span className="text-xs text-[#bcb6ad]">
-                Sélectionner un outil pour explorer ses projets et fiches AC
-                associés
-              </span>
-            </div>
-
-            {/* 9 pilules cliquables */}
-            <div
-              role="tablist"
-              aria-label="Outils et compétences techniques"
-              className="flex flex-wrap gap-2"
-            >
-              {TOOL_TAGS.map((tool) => {
-                const isSelected = tool.id === selectedTool?.id;
-                return (
-                  <button
-                    key={tool.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={isSelected}
-                    onClick={() => setSelectedToolId(tool.id)}
-                    className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-medium transition-all sm:text-sm ${
-                      isSelected
-                        ? 'border-[#e2c08a] bg-white text-[#070504] shadow-[0_10px_28px_-10px_rgba(226,192,138,0.6)]'
-                        : 'border-white/15 bg-white/[0.04] text-[#bcb6ad] hover:border-white/35 hover:text-white'
-                    }`}
-                  >
-                    <Wrench
-                      className={`h-3.5 w-3.5 ${
-                        isSelected ? 'text-[#c66320]' : 'text-[#e2c08a]'
-                      }`}
-                      aria-hidden="true"
-                    />
-                    <span>{tool.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Panneau dynamique verre fumé */}
-            {selectedTool && (
-              <div
-                role="tabpanel"
-                aria-label={`Détails de l'outil ${selectedTool.label}`}
-                className="glass mt-5 rounded-3xl p-5 sm:p-7"
-              >
-                <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/10 pb-4">
-                  <div>
-                    <p className="micro-label text-[0.66rem] text-[#e2c08a]">
-                      {selectedTool.category}
-                    </p>
-                    <h3 className="mt-1 font-display text-xl font-medium text-white sm:text-2xl">
-                      {selectedTool.label}
-                    </h3>
-                    <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[#bcb6ad]">
-                      {selectedTool.description}
-                    </p>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => onGoProjects({ toolId: selectedTool.id })}
-                    className="btn-pill btn-pill-solid shrink-0 text-xs sm:text-sm"
-                  >
-                    <span>Filtrer dans Projets &amp; Alternance</span>
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                </div>
-
-                <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2">
-                  {/* Projets liés cliquables */}
-                  <div className="rounded-2xl border border-white/10 bg-black/35 p-4">
-                    <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#e2c08a]">
-                      <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Projets liés ({toolProjects.length})</span>
-                    </div>
-                    <div className="flex flex-col gap-2">
-                      {toolProjects.map((project) => (
-                        <button
-                          key={project.id}
-                          type="button"
-                          onClick={() => onSelectProject(project.id)}
-                          className="group flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-left transition-colors hover:border-[#e2c08a]/60 hover:bg-white/[0.07]"
-                        >
-                          <div className="min-w-0">
-                            <p className="truncate text-xs font-medium text-white group-hover:text-[#e2c08a] sm:text-sm">
-                              {project.indexLabel} · {project.title}
-                            </p>
-                            <p className="truncate text-[11px] text-[#928b81]">
-                              {project.subtitle}
-                            </p>
-                          </div>
-                          <ArrowUpRight
-                            className="h-4 w-4 shrink-0 text-[#bcb6ad] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#e2c08a]"
-                            aria-hidden="true"
-                          />
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Fiches AC liées cliquables */}
-                  <div className="rounded-2xl border border-white/10 bg-black/35 p-4">
-                    <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#e2c08a]">
-                      <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Fiches AC liées ({toolAcs.length})</span>
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      {toolAcs.map((ac) => (
-                        <button
-                          key={ac.code}
-                          type="button"
-                          onClick={() => onSelectAc(ac.code)}
-                          className="group flex w-full items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-left transition-colors hover:border-[#e2c08a]/60 hover:bg-white/[0.07]"
-                        >
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-2">
-                              <span className="rounded-full border border-[#e2c08a]/40 bg-[#d57a2a]/15 px-2 py-0.5 text-[11px] font-medium text-[#e2c08a]">
-                                {ac.code}
-                              </span>
-                              <span className="text-[11px] text-[#928b81]">
-                                {ac.competenceName} · {ac.evaluationDisplay}
-                              </span>
-                            </div>
-                            <p className="mt-1 truncate text-xs text-white/90 group-hover:text-white">
-                              {ac.title}
-                            </p>
-                          </div>
-                          <ArrowUpRight
-                            className="h-4 w-4 shrink-0 text-[#bcb6ad] group-hover:text-[#e2c08a]"
-                            aria-hidden="true"
-                          />
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-          </section>
-        </Reveal>
-
-        {/* ============================================================
-            PLAQUE 05 · APERÇU PROJETS SIGNATURES
-        ============================================================ */}
-        <Reveal delay={120}>
-          <section
-            aria-labelledby="plaque-05-title"
+            aria-labelledby="plaque-03-title"
             className="svc-plaque p-6 sm:p-10 lg:p-12"
           >
             <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
               <div>
                 <p className="micro-label text-[#e2c08a]">
-                  05 · APERÇU PROJETS SIGNATURES
+                  {t.home.plaque03Eyebrow}
                 </p>
-                <h2 id="plaque-05-title" className="section-h2 mt-2 text-white">
-                  Réalisations emblématiques
+                <h2 id="plaque-03-title" className="section-h2 mt-2 text-white">
+                  {t.home.plaque03Title}
                 </h2>
               </div>
               <div className="flex items-center gap-2 text-xs text-[#bcb6ad]">
-                <Compass className="h-4 w-4 text-[#d57a2a]" aria-hidden="true" />
-                <span>Survoler ou cliquer pour déployer l’aperçu</span>
+                <Compass
+                  className="h-4 w-4 text-[#d57a2a]"
+                  aria-hidden="true"
+                />
+                <span>{t.home.hoverHint}</span>
               </div>
             </div>
 
@@ -638,23 +427,21 @@ export const HomePage: React.FC<HomePageProps> = ({
                   key={project.id}
                   project={project}
                   onSelectProject={onSelectProject}
-                  onSelectAc={onSelectAc}
-                  onOpenSynergy={onGoPersoProjects}
+                  onSelectCompetence={onSelectCompetence}
                 />
               ))}
             </div>
 
             <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6">
               <p className="text-xs text-[#bcb6ad] sm:text-sm">
-                Chaque projet est directement relié aux fiches AC du référentiel
-                BUT GEII et aux preuves photographiques associées.
+                {t.home.plaque03Footer}
               </p>
               <button
                 type="button"
                 onClick={() => onGoProjects()}
                 className="btn-pill btn-pill-solid text-sm"
               >
-                <span>Voir tous les projets &amp; l’alternance (8)</span>
+                <span>{t.home.viewAllProjects}</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>

@@ -1,7 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { useLanguage } from '../../contexts/LanguageContext';
+import { useTheme } from '../../contexts/ThemeContext';
 
 export const BackToTop: React.FC = () => {
+  const { theme } = useTheme();
+  const { lang } = useLanguage();
   const [visible, setVisible] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.scrollY > 280 : false
   );
@@ -42,6 +46,7 @@ export const BackToTop: React.FC = () => {
   };
 
   const shouldShow = visible && !footerInView;
+  const isLight = theme === 'light';
 
   return (
     <AnimatePresence>
@@ -49,18 +54,27 @@ export const BackToTop: React.FC = () => {
         <motion.button
           type="button"
           onClick={scrollToTop}
-          aria-label="Revenir en haut de page"
+          aria-label={lang === 'en' ? 'Back to top' : 'Revenir en haut de page'}
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 14 }}
           transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-          className="btn-pill fixed right-4 bottom-4 z-[150] px-3 py-2 text-xs shadow-[0_14px_34px_-12px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:right-7 sm:bottom-7 sm:px-4"
+          className="btn-pill fixed right-4 bottom-4 z-[150] px-3 py-2 text-xs backdrop-blur-xl sm:right-7 sm:bottom-7 sm:px-4"
           style={{
-            background: 'rgba(18, 12, 8, 0.82)',
-            borderColor: 'rgba(255, 255, 255, 0.2)',
+            background: isLight
+              ? 'rgba(255, 252, 247, 0.92)'
+              : 'rgba(18, 12, 8, 0.82)',
+            borderColor: isLight
+              ? 'rgba(28, 21, 16, 0.2)'
+              : 'rgba(255, 255, 255, 0.2)',
+            boxShadow: isLight
+              ? '0 14px 30px -14px rgba(28, 21, 16, 0.28)'
+              : '0 14px 34px -12px rgba(0, 0, 0, 0.9)',
           }}
         >
-          <span className="hidden sm:inline">Haut de page</span>
+          <span className="hidden sm:inline">
+            {lang === 'en' ? 'Back to top' : 'Haut de page'}
+          </span>
           <span aria-hidden="true">↑</span>
         </motion.button>
       )}

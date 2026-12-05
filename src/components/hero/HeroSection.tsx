@@ -1,5 +1,7 @@
 import React, { useCallback, useState } from 'react';
 import { ArrowDown, ArrowUpRight, Download } from 'lucide-react';
+import { useLanguage } from '../../contexts/LanguageContext';
+import { UI_TEXT } from '../../data/i18n';
 import { CONTACT_LINKS, PROFILE_DATA } from '../../data/profile';
 import {
   HERO_MATERIALS,
@@ -16,6 +18,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   onExploreCompetences,
   onExploreProjects,
 }) => {
+  const { lang } = useLanguage();
+  const t = UI_TEXT[lang];
   const [materialIndex, setMaterialIndex] = useState<number>(0);
 
   const handleMaterialChange = useCallback(
@@ -30,27 +34,24 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   }, []);
 
   const activeMaterial = HERO_MATERIALS[materialIndex] ?? HERO_MATERIALS[0];
+  const activeMaterialText = t.hero.materials[activeMaterial.id];
 
   return (
     <section
-      aria-label="Présentation principale"
+      aria-label={lang === 'en' ? 'Main presentation' : 'Présentation principale'}
       className="relative mx-auto flex min-h-[100svh] w-full max-w-[1440px] flex-col justify-between px-4 pb-6 pt-24 sm:px-8 sm:pb-8 sm:pt-28 lg:px-12"
     >
       {/* Top architectural header */}
       <header className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="micro-label text-[#e2c08a]">
-            BUT 3 GEII · PARCOURS AII · ALTERNANT NAVAL GROUP TOULON
-          </p>
+          <p className="micro-label text-[#e2c08a]">{t.hero.eyebrow}</p>
           <span className="hidden items-center gap-2 rounded-full border border-white/15 bg-white/[0.03] px-3 py-1 text-[0.7rem] font-medium tracking-[0.14em] text-[#bcb6ad] uppercase sm:inline-flex">
             <span className="h-1.5 w-1.5 rounded-full bg-[#d57a2a]" />
-            {PROFILE_DATA.fullName} · Base navale de Toulon
+            {PROFILE_DATA.fullName} · {t.hero.badgeLocation}
           </span>
         </div>
 
-        <h1 className="hero-h1 max-w-[16ch] text-white">
-          Automatisme, Électronique &amp; Systèmes Critiques.
-        </h1>
+        <h1 className="hero-h1 max-w-[16ch] text-white">{t.hero.h1}</h1>
       </header>
 
       {/* Interactive 3D Centerpiece */}
@@ -66,13 +67,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         {/* Instruction micro-pill + Active clickable material badge */}
         <div className="mt-2 flex flex-wrap items-center justify-center gap-2.5">
           <span className="micro-label rounded-full border border-white/10 bg-white/[0.025] px-3.5 py-1.5 text-[0.66rem] tracking-[0.16em] text-[#bcb6ad]">
-            MODULE PCB 3D « DY · GEII » · GLISSER POUR TOURNER · CLIQUER POUR CHANGER DE MATÉRIAU
+            {t.hero.pcbHint}
           </span>
 
           <button
             type="button"
             onClick={handleCycleMaterialClick}
-            title={`Changer de matériau (${activeMaterial.spec})`}
+            title={`${t.hero.changeMaterialTitle} (${activeMaterialText.spec})`}
             className="glass inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium text-white transition-colors duration-200 hover:border-[#e2c08a]/60 hover:bg-white/[0.08]"
           >
             <span
@@ -84,7 +85,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               {activeMaterial.indexLabel}
             </span>
             <span className="text-white/40">·</span>
-            <span>{activeMaterial.name}</span>
+            <span>{activeMaterialText.name}</span>
           </button>
         </div>
       </div>
@@ -93,16 +94,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       <div className="grid grid-cols-1 items-end gap-6 border-t border-white/12 pt-6 lg:grid-cols-12 lg:gap-8">
         <div className="flex flex-col gap-3 lg:col-span-7">
           <p className="max-w-2xl text-sm leading-relaxed text-[#bcb6ad] sm:text-base">
-            Alternant au{' '}
+            {t.hero.summaryBeforeCompany}
             <strong className="font-medium text-white">
-              Département 2EA de Naval Group Toulon
-            </strong>{' '}
-            (MCO bâtiments de surface &amp; sous-marins — FDI, FLF Aconit, CMT
-            Andromède, SNA Rubis), je conçois et maintiens des systèmes mêlant{' '}
-            <span className="text-white">
-              conception électronique, automatisme industriel et supervision IoT
-            </span>
-            .
+              {t.hero.summaryCompany}
+            </strong>
+            {t.hero.summaryMiddle}
+            <span className="text-white">{t.hero.summarySkills}</span>.
           </p>
 
           <div>
@@ -111,7 +108,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               onClick={onExploreProjects}
               className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.14em] text-[#e2c08a] transition-colors hover:text-white"
             >
-              <span>Parcourir les 10 réalisations &amp; preuves terrain</span>
+              <span>{t.hero.browseProjects}</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
             </button>
           </div>
@@ -123,7 +120,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             onClick={onExploreCompetences}
             className="btn-pill btn-pill-solid text-sm"
           >
-            <span>Explorer mes compétences</span>
+            <span>{t.hero.exploreSkills}</span>
             <ArrowDown className="h-4 w-4" aria-hidden="true" />
           </button>
 
@@ -133,7 +130,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             className="btn-pill text-sm"
           >
             <Download className="h-4 w-4" aria-hidden="true" />
-            <span>Télécharger le CV (PDF)</span>
+            <span>{t.hero.downloadCv}</span>
           </a>
         </div>
       </div>

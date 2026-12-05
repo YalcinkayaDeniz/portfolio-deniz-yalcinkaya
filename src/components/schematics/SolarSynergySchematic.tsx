@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   ArrowRightLeft,
   ArrowUpRight,
@@ -10,11 +10,15 @@ import {
   Wifi,
   Zap,
 } from 'lucide-react';
+import { useLanguage } from '../../contexts/LanguageContext';
+import { UI_TEXT, getCompetenceDisplayName } from '../../data/i18n';
+import { getLocalizedCompetenceBlocksForAcCodes } from '../../data/localized';
+import type { CompetenceBlock } from '../../types/portfolio';
 
 export interface SolarSynergySchematicProps {
   mode?: 'perso' | 'sae401';
   onNavigateProject?: (projectId: string) => void;
-  onNavigateAc?: (acCode: string) => void;
+  onNavigateCompetence?: (block: CompetenceBlock) => void;
   className?: string;
 }
 
@@ -319,12 +323,167 @@ function getNodeIcon(id: SolarNodeId): React.ReactNode {
   }
 }
 
+const SOLAR_NODES_EN: Record<
+  SolarNodeId,
+  Pick<
+    SolarNodeSpec,
+    | 'title'
+    | 'subtitle'
+    | 'projectLabel'
+    | 'telemetry'
+    | 'description'
+    | 'technicalDetails'
+  >
+> = {
+  'pv-panels': {
+    title: '3 kW PV Panels',
+    subtitle: '6 panels · Direct Current (DC)',
+    projectLabel: '3 kW PV Installation',
+    telemetry: [
+      { label: 'PV Array', value: '3 kW (6 panels)' },
+      { label: 'Output', value: 'Direct Current (DC)' },
+      { label: 'Link', value: '6-ch micro-inverter' },
+    ],
+    description:
+      '6 ground-mounted photovoltaic panels (3 kW) feeding DC power to the 6-channel micro-inverter in self-consumption.',
+    technicalDetails: [
+      'Energy sizing and ground-mounted mechanical installation.',
+      'Verification of live solar yield vs household consumption.',
+      'Direct bridge between electrical power engineering and IoT telemetry.',
+    ],
+  },
+  'micro-inverter': {
+    title: '6-Ch Micro-inverter',
+    subtitle: '6 DC inputs → AC output',
+    projectLabel: '3 kW PV Installation',
+    telemetry: [
+      { label: 'DC inputs', value: '6 channels (6 panels)' },
+      { label: 'Conversion', value: 'DC → 230 V AC' },
+      { label: 'Output', value: 'To protection box' },
+    ],
+    description:
+      'Independent 6-channel micro-inverter collecting DC power from the 6 solar panels and outputting 230 V AC to the solar protection enclosure.',
+    technicalDetails: [
+      'DC wiring of all 6 photovoltaic panels across the 6 input channels.',
+      'Grid-synchronized DC → AC conversion.',
+      'AC output cable routed to the IP65 solar protection enclosure.',
+    ],
+  },
+  protections: {
+    title: 'Protection Box',
+    subtitle: 'IP65 · C20 · Surge Arrester',
+    projectLabel: '3 kW PV Installation',
+    telemetry: [
+      { label: 'Enclosure', value: 'IP65 · C20 + Surge' },
+      { label: 'AC input', value: 'From micro-inverter' },
+      { label: 'Clamp 1', value: 'Box incoming phase' },
+    ],
+    description:
+      'IP65 solar protection enclosure (RCD, C20 breaker and surge arrester) protecting people and power lines against overcurrent and surges.',
+    technicalDetails: [
+      'Breaker rating, RCD and surge-arrester sizing.',
+      'Lockout / electrical safety procedures applied (BR clearance).',
+      'Clamp 1 clipped onto the solar protection enclosure incoming phase.',
+    ],
+  },
+  tableau: {
+    title: 'Main Breaker',
+    subtitle: 'Main incoming phase',
+    projectLabel: '3 kW PV Installation',
+    telemetry: [
+      { label: 'Home grid', value: '230 V single-phase' },
+      { label: 'Clamp 2', value: 'Breaker incoming phase' },
+      { label: 'Channels', value: 'Solar vs Grid' },
+    ],
+    description:
+      'Convergence point between injected solar production, home loads and grid import/export at the main circuit breaker.',
+    technicalDetails: [
+      'Safe wiring of the PV feeder onto the main distribution board.',
+      'Clamp 2 clipped onto the main breaker incoming phase.',
+      'Validation of electrical quantities under real household load.',
+    ],
+  },
+  pinces: {
+    title: '2 Current Clamps',
+    subtitle: 'Solar incoming · Main breaker',
+    projectLabel: '3 kW PV Installation',
+    telemetry: [
+      { label: 'Clamp 1 (Solar)', value: 'Solar box incoming' },
+      { label: 'Clamp 2 (Grid)', value: 'Main breaker incoming' },
+      { label: 'Link', value: 'To Shelly EM' },
+    ],
+    description:
+      'Dual non-intrusive current clamps wired directly to the Shelly EM: Clamp 1 measures the solar protection incoming phase and Clamp 2 the main breaker incoming phase.',
+    technicalDetails: [
+      'Clamp 1 clipped on the IP65 solar protection incoming phase (micro-inverter AC output).',
+      'Clamp 2 clipped on the main circuit breaker incoming phase (home grid balance).',
+      'Real-time current telemetry fed into the Shelly EM module.',
+    ],
+  },
+  'shelly-em': {
+    title: 'Shelly EM',
+    subtitle: 'Reads 2 clamps · Local HTTP',
+    projectLabel: 'ESP32 Solar Display',
+    telemetry: [
+      { label: 'Inputs', value: 'Data from 2 clamps' },
+      { label: 'Broadcast', value: 'Home LAN HTTP requests' },
+      { label: 'Wi-Fi client', value: 'ESP32 (living room)' },
+    ],
+    description:
+      'The Shelly EM receives measurements from both current clamps (solar protection enclosure and main breaker) and serves them via HTTP requests on the home LAN.',
+    technicalDetails: [
+      'Acquisition of electrical quantities from the 2 current clamps.',
+      'Exposes live power telemetry over home Wi-Fi via HTTP.',
+      'Polled over Wi-Fi by the ESP32 display plugged into mains power in the living room.',
+    ],
+  },
+  esp32: {
+    title: 'ESP32 Display',
+    subtitle: 'Mains salon · Wi-Fi HTTP · I2C',
+    projectLabel: 'ESP32 Solar Display',
+    telemetry: [
+      { label: 'Power', value: 'Mains (living room)' },
+      { label: 'Network', value: 'Wi-Fi → HTTP polling' },
+      { label: 'Front panel', value: 'I2C + 3 LEDs (3D box)' },
+    ],
+    description:
+      '3D-printed enclosure plugged into mains power in the living room: the ESP32 connects to home Wi-Fi, fetches Shelly EM readings via HTTP, and displays GRID (W), SOLAR (W) and CONSO J (kWh) with 3 indicator LEDs.',
+    technicalDetails: [
+      'Standalone unit plugged into living-room mains power.',
+      'ESP32 connects to home Wi-Fi to poll Shelly EM HTTP telemetry.',
+      'Live readout on I2C screen (GRID / SOLAR / CONSO J) and 3 front-panel LEDs.',
+    ],
+  },
+  labview: {
+    title: 'LabView Supervision',
+    subtitle: 'HTTP Acquisition VI · JSON',
+    projectLabel: 'SAÉ 4.01 · Shelly EM & LabView',
+    telemetry: [
+      { label: 'Software', value: 'NI LabView (VI)' },
+      { label: 'Protocol', value: 'HTTP GET + JSON Parse' },
+      { label: 'Diagnostics', value: 'Root cause · Maintain' },
+    ],
+    description:
+      'NI LabView Virtual Instrument polling the Shelly EM HTTP API, parsing JSON fields and driving digital supervision gauges.',
+    technicalDetails: [
+      'HTTP GET to /emeter/1 extracting power, voltage (242.82 V) and PF.',
+      'Root-cause diagnosis of a digital indicator freeze.',
+      'Cross-validation between Shelly EM web UI and LabView supervision.',
+    ],
+  },
+};
+
 export const SolarSynergySchematic: React.FC<SolarSynergySchematicProps> = ({
   mode = 'perso',
   onNavigateProject,
-  onNavigateAc,
+  onNavigateCompetence,
   className = '',
 }) => {
+  const { lang } = useLanguage();
+  const ts = UI_TEXT[lang].schematics;
+  const tsol = ts.solar;
+  const tl = UI_TEXT[lang].projectCard;
+
   const isSaeMode = mode === 'sae401';
   const [selectedId, setSelectedId] = useState<SolarNodeId>(
     isSaeMode ? 'shelly-em' : 'esp32'
@@ -336,128 +495,126 @@ export const SolarSynergySchematic: React.FC<SolarSynergySchematicProps> = ({
 
   const getNodeSpec = (id: SolarNodeId): SolarNodeSpec => {
     const base = SOLAR_NODES[id];
-    if (isSaeMode) {
-      return base;
+    let spec: SolarNodeSpec = base;
+    if (!isSaeMode) {
+      if (id === 'pv-panels') {
+        spec = {
+          ...base,
+          x: 34,
+          w: 190,
+          subtitle: '6 panneaux · Courant continu (DC)',
+          telemetry: [
+            { label: 'Champ PV', value: '3 kW (6 panneaux)' },
+            { label: 'Sortie', value: 'Courant continu (DC)' },
+            { label: 'Liaison', value: 'Micro-onduleur 6 voies' },
+          ],
+        };
+      } else if (id === 'micro-inverter') {
+        spec = { ...base, x: 254, w: 194 };
+      } else if (id === 'protections') {
+        spec = {
+          ...base,
+          code: 'SEC-03',
+          x: 478,
+          w: 190,
+          title: 'Boîtier Protection',
+          subtitle: 'IP65 · C20 · Parafoudre',
+          telemetry: [
+            { label: 'Coffret', value: 'IP65 · C20 + Parafoudre' },
+            { label: 'Entrée AC', value: 'Depuis micro-onduleur' },
+            { label: 'Pince 1', value: 'Phase d’arrivée coffret' },
+          ],
+        };
+      } else if (id === 'tableau') {
+        spec = {
+          ...base,
+          code: 'DIST-04',
+          x: 698,
+          w: 188,
+          title: 'Gros Disjoncteur',
+          subtitle: 'Phase arrivée principale',
+          telemetry: [
+            { label: 'Réseau maison', value: '230 V monophasé' },
+            { label: 'Pince 2', value: 'Phase arrivée disjoncteur' },
+            { label: 'Voies mesurées', value: 'Solaire vs Réseau' },
+          ],
+        };
+      } else if (id === 'pinces') {
+        spec = {
+          ...base,
+          code: 'MET-05',
+          subtitle: 'Phase arrivée solaire · Phase disjoncteur',
+          telemetry: [
+            { label: 'Pince 1 (Solaire)', value: 'Arrivée boîtier solaire' },
+            { label: 'Pince 2 (Réseau)', value: 'Arrivée gros disjoncteur' },
+            { label: 'Liaison', value: 'Vers Shelly EM' },
+          ],
+          description:
+            "Double pince ampèremétrique raccordée directement sur le module Shelly EM : la première pince mesure la phase d'arrivée du boîtier de protection solaire et la seconde pince la phase d'arrivée du gros disjoncteur principal.",
+          technicalDetails: [
+            'Pince 1 branchée sur la phase d’arrivée du boîtier de protection solaire IP65 (sortie AC du micro-onduleur).',
+            'Pince 2 branchée sur la phase d’arrivée du gros disjoncteur principal (bilan réseau de la maison).',
+            'Envoi des mesures de courant au module Shelly EM.',
+          ],
+        };
+      } else if (id === 'shelly-em') {
+        spec = {
+          ...base,
+          code: 'IOT-06',
+          title: 'Shelly EM',
+          subtitle: 'Reçoit 2 pinces · Envoi HTTP local',
+          projectId: 'perso-afficheur-esp32',
+          projectLabel: 'Afficheur solaire ESP32',
+          acCodes: ['AC22.01', 'AC24.02'],
+          telemetry: [
+            { label: 'Entrées', value: 'Données des 2 pinces' },
+            { label: 'Diffusion', value: 'Requêtes HTTP réseau local' },
+            { label: 'Client Wi-Fi', value: 'ESP32 (dans le salon)' },
+          ],
+          description:
+            "Le module Shelly EM reçoit les données des 2 pinces ampèremétriques (boîtier de protection solaire et gros disjoncteur) puis renvoie les mesures par requêtes HTTP sur le réseau local de la maison.",
+          technicalDetails: [
+            'Acquisition des grandeurs électriques issues des 2 pinces ampèremétriques.',
+            'Mise à disposition des données par requêtes HTTP sur le réseau local Wi-Fi de la maison.',
+            'Interrogé en Wi-Fi par le boîtier ESP32 installé et branché sur le secteur dans le salon.',
+          ],
+        };
+      } else if (id === 'esp32') {
+        spec = {
+          ...base,
+          code: 'EMB-07',
+          x: 311,
+          subtitle: 'Secteur salon · Wi-Fi HTTP · Écran I2C',
+          telemetry: [
+            { label: 'Alimentation', value: 'Branché secteur (salon)' },
+            { label: 'Réseau', value: 'Wi-Fi → Requêtes HTTP' },
+            { label: 'Façade', value: 'Écran I2C + 3 LEDs (Imp. 3D)' },
+          ],
+          description:
+            "Boîtier imprimé en 3D branché sur le secteur dans le salon : l'ESP32 se connecte au Wi-Fi domestique pour récupérer par requêtes HTTP les données du Shelly EM et afficher RÉSEAU (W), SOLAIRE (W) et CONSO J (kWh) avec 3 LEDs indicatrices.",
+          technicalDetails: [
+            'Boîtier autonome branché sur le secteur dans le salon.',
+            'Connexion de l’ESP32 au Wi-Fi local pour récupérer les mesures HTTP du Shelly EM.',
+            'Affichage temps réel sur écran I2C (RÉSEAU / SOLAIRE / CONSO J) et 3 LEDs en façade du boîtier 3D.',
+          ],
+        };
+      }
     }
-    if (id === 'pv-panels') {
-      return {
-        ...base,
-        x: 34,
-        w: 190,
-        subtitle: '6 panneaux · Courant continu (DC)',
-        telemetry: [
-          { label: 'Champ PV', value: '3 kW (6 panneaux)' },
-          { label: 'Sortie', value: 'Courant continu (DC)' },
-          { label: 'Liaison', value: 'Micro-onduleur 6 voies' },
-        ],
-      };
+
+    if (lang === 'en') {
+      return { ...spec, ...SOLAR_NODES_EN[id] };
     }
-    if (id === 'micro-inverter') {
-      return {
-        ...base,
-        x: 254,
-        w: 194,
-      };
-    }
-    if (id === 'protections') {
-      return {
-        ...base,
-        code: 'SEC-03',
-        x: 478,
-        w: 190,
-        title: 'Boîtier Protection',
-        subtitle: 'IP65 · C20 · Parafoudre',
-        telemetry: [
-          { label: 'Coffret', value: 'IP65 · C20 + Parafoudre' },
-          { label: 'Entrée AC', value: 'Depuis micro-onduleur' },
-          { label: 'Pince 1', value: 'Phase d’arrivée coffret' },
-        ],
-      };
-    }
-    if (id === 'tableau') {
-      return {
-        ...base,
-        code: 'DIST-04',
-        x: 698,
-        w: 188,
-        title: 'Gros Disjoncteur',
-        subtitle: 'Phase arrivée principale',
-        telemetry: [
-          { label: 'Réseau maison', value: '230 V monophasé' },
-          { label: 'Pince 2', value: 'Phase arrivée disjoncteur' },
-          { label: 'Voies mesurées', value: 'Solaire vs Réseau' },
-        ],
-      };
-    }
-    if (id === 'pinces') {
-      return {
-        ...base,
-        code: 'MET-05',
-        subtitle: 'Phase arrivée solaire · Phase disjoncteur',
-        telemetry: [
-          { label: 'Pince 1 (Solaire)', value: 'Arrivée boîtier solaire' },
-          { label: 'Pince 2 (Réseau)', value: 'Arrivée gros disjoncteur' },
-          { label: 'Liaison', value: 'Vers Shelly EM' },
-        ],
-        description:
-          "Double pince ampèremétrique raccordée directement sur le module Shelly EM : la première pince mesure la phase d'arrivée du boîtier de protection solaire et la seconde pince la phase d'arrivée du gros disjoncteur principal.",
-        technicalDetails: [
-          'Pince 1 branchée sur la phase d’arrivée du boîtier de protection solaire IP65 (sortie AC du micro-onduleur).',
-          'Pince 2 branchée sur la phase d’arrivée du gros disjoncteur principal (bilan réseau de la maison).',
-          'Envoi des mesures de courant au module Shelly EM.',
-        ],
-      };
-    }
-    if (id === 'shelly-em') {
-      return {
-        ...base,
-        code: 'IOT-06',
-        title: 'Shelly EM',
-        subtitle: 'Reçoit 2 pinces · Envoi HTTP local',
-        projectId: 'perso-afficheur-esp32',
-        projectLabel: 'Afficheur solaire ESP32',
-        acCodes: ['AC22.01', 'AC24.02'],
-        telemetry: [
-          { label: 'Entrées', value: 'Données des 2 pinces' },
-          { label: 'Diffusion', value: 'Requêtes HTTP réseau local' },
-          { label: 'Client Wi-Fi', value: 'ESP32 (dans le salon)' },
-        ],
-        description:
-          "Le module Shelly EM reçoit les données des 2 pinces ampèremétriques (boîtier de protection solaire et gros disjoncteur) puis renvoie les mesures par requêtes HTTP sur le réseau local de la maison.",
-        technicalDetails: [
-          'Acquisition des grandeurs électriques issues des 2 pinces ampèremétriques.',
-          'Mise à disposition des données par requêtes HTTP sur le réseau local Wi-Fi de la maison.',
-          'Interrogé en Wi-Fi par le boîtier ESP32 installé et branché sur le secteur dans le salon.',
-        ],
-      };
-    }
-    if (id === 'esp32') {
-      return {
-        ...base,
-        code: 'EMB-07',
-        x: 311,
-        subtitle: 'Secteur salon · Wi-Fi HTTP · Écran I2C',
-        telemetry: [
-          { label: 'Alimentation', value: 'Branché secteur (salon)' },
-          { label: 'Réseau', value: 'Wi-Fi → Requêtes HTTP' },
-          { label: 'Façade', value: 'Écran I2C + 3 LEDs (Imp. 3D)' },
-        ],
-        description:
-          "Boîtier imprimé en 3D branché sur le secteur dans le salon : l'ESP32 se connecte au Wi-Fi domestique pour récupérer par requêtes HTTP les données du Shelly EM et afficher RÉSEAU (W), SOLAIRE (W) et CONSO J (kWh) avec 3 LEDs indicatrices.",
-        technicalDetails: [
-          'Boîtier autonome branché sur le secteur dans le salon.',
-          'Connexion de l’ESP32 au Wi-Fi local pour récupérer les mesures HTTP du Shelly EM.',
-          'Affichage temps réel sur écran I2C (RÉSEAU / SOLAIRE / CONSO J) et 3 LEDs en façade du boîtier 3D.',
-        ],
-      };
-    }
-    return base;
+    return spec;
   };
 
   const effectiveSelectedId: SolarNodeId =
     !isSaeMode && selectedId === 'labview' ? 'esp32' : selectedId;
   const selectedNode = getNodeSpec(effectiveSelectedId);
   const selectedColors = getFlowAccent(selectedNode.flowType);
+  const linkedCompetences = useMemo(
+    () => getLocalizedCompetenceBlocksForAcCodes(selectedNode.acCodes, lang),
+    [selectedNode.acCodes, lang]
+  );
 
   const handleNodeKeyDown = (
     e: React.KeyboardEvent<SVGGElement>,
@@ -478,20 +635,14 @@ export const SolarSynergySchematic: React.FC<SolarSynergySchematicProps> = ({
         <div className="flex flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center rounded-full border border-[#e2c08a]/40 bg-[#d57a2a]/15 px-2.5 py-0.5 text-[0.68rem] font-medium uppercase tracking-[0.14em] text-[#e2c08a]">
-              {isSaeMode
-                ? 'Synergie Projets Perso ↔ SAÉ 4.01'
-                : 'Couplage Projets Perso'}
+              {isSaeMode ? tsol.badgeSae : tsol.badgePerso}
             </span>
             <span className="micro-label text-[0.65rem]">
-              {isSaeMode
-                ? 'Écosystème Énergie 3 kW & Supervision'
-                : 'Écosystème Domestique 3 kW & ESP32'}
+              {isSaeMode ? tsol.subSae : tsol.subPerso}
             </span>
           </div>
           <h4 className="font-display text-lg font-medium text-white sm:text-xl">
-            {isSaeMode
-              ? 'Architecture Puissance, Métrologie Shelly EM & Supervision'
-              : 'Architecture Solaire 3 kW, Shelly EM & Afficheur ESP32'}
+            {isSaeMode ? tsol.titleSae : tsol.titlePerso}
           </h4>
         </div>
 
@@ -499,15 +650,15 @@ export const SolarSynergySchematic: React.FC<SolarSynergySchematicProps> = ({
         <div className="flex flex-wrap items-center gap-2 text-[0.7rem] font-medium">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d57a2a]/40 bg-[#d57a2a]/10 px-2.5 py-1 text-[#f6ad55]">
             <span className="h-1.5 w-4 rounded-full bg-[#d57a2a]" />
-            Puissance 3 kW
+            {tsol.legendPower}
           </span>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/35 bg-emerald-500/10 px-2.5 py-1 text-emerald-300">
             <span className="h-1.5 w-4 rounded-full bg-emerald-400" />
-            Métrologie
+            {tsol.legendMetro}
           </span>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e2c08a]/40 bg-[#e2c08a]/10 px-2.5 py-1 text-[#e2c08a]">
             <span className="h-1.5 w-4 rounded-full bg-[#e2c08a]" />
-            Données HTTP/JSON
+            {tsol.legendData}
           </span>
         </div>
       </div>
@@ -515,7 +666,7 @@ export const SolarSynergySchematic: React.FC<SolarSynergySchematicProps> = ({
       {/* Quick accessible block selector */}
       <div
         role="tablist"
-        aria-label="Blocs de l'écosystème solaire et IoT"
+        aria-label={tsol.titlePerso}
         className="mb-4 flex flex-wrap gap-2"
       >
         {visibleOrder.map((id) => {
@@ -547,9 +698,9 @@ export const SolarSynergySchematic: React.FC<SolarSynergySchematicProps> = ({
 
       {/* Interactive SVG Blueprint */}
       <p className="mb-2 text-[0.68rem] uppercase tracking-[0.14em] text-[#928b81] sm:hidden">
-        Glisser horizontalement pour explorer le schéma ↔
+        {ts.swipeMobile}
       </p>
-      <div className="relative overflow-x-auto rounded-2xl border border-white/12 bg-[#070504]">
+      <div className="keep-dark relative overflow-x-auto rounded-2xl border border-white/12 bg-[#070504]">
         <svg
           viewBox="0 0 920 492"
           className="block h-auto w-full min-w-[640px] select-none"
@@ -654,7 +805,7 @@ export const SolarSynergySchematic: React.FC<SolarSynergySchematicProps> = ({
             fontWeight="600"
             letterSpacing="1.8"
           >
-            CHAÎNE PUISSANCE · AUTOCONSOMMATION 3 kW
+            {tsol.bandPower}
           </text>
 
           <rect
@@ -675,9 +826,7 @@ export const SolarSynergySchematic: React.FC<SolarSynergySchematicProps> = ({
             fontWeight="600"
             letterSpacing="1.8"
           >
-            {isSaeMode
-              ? 'CHAÎNE MÉTROLOGIE & DONNÉES IoT · API HTTP / JSON (242.82 V · PF)'
-              : 'CHAÎNE MÉTROLOGIE & AFFICHAGE EMBARQUÉ · SHELLY EM → ESP32'}
+            {isSaeMode ? tsol.bandMetroSae : tsol.bandMetroPerso}
           </text>
 
           {/* Power Flow Lines (Amber #d57a2a) */}
@@ -813,9 +962,7 @@ export const SolarSynergySchematic: React.FC<SolarSynergySchematicProps> = ({
             fontSize="8.8"
             fontWeight="600"
           >
-            {isSaeMode
-              ? 'Pince 1 · Production PV'
-              : 'Pince 1 · Phase arrivée boîtier solaire'}
+            {isSaeMode ? tsol.clamp1Sae : tsol.clamp1Perso}
           </text>
 
           <path
@@ -838,9 +985,7 @@ export const SolarSynergySchematic: React.FC<SolarSynergySchematicProps> = ({
             fontSize="8.8"
             fontWeight="600"
           >
-            {isSaeMode
-              ? 'Pince 2 · Bilan Réseau (Soutirage / Injection)'
-              : 'Pince 2 · Phase arrivée gros disjoncteur'}
+            {isSaeMode ? tsol.clamp2Sae : tsol.clamp2Perso}
           </text>
 
           {/* Metrology Flow: Pinces -> Shelly EM */}
@@ -924,7 +1069,7 @@ export const SolarSynergySchematic: React.FC<SolarSynergySchematicProps> = ({
                 fontSize="8.8"
                 fontWeight="600"
               >
-                Wi-Fi · Requêtes HTTP réseau local → ESP32 (salon)
+                {tsol.espFlowPerso}
               </text>
             </>
           )}
@@ -1059,7 +1204,9 @@ export const SolarSynergySchematic: React.FC<SolarSynergySchematicProps> = ({
               onClick={() => onNavigateProject(selectedNode.projectId)}
               className="btn-pill btn-pill-solid px-4 py-1.5 text-xs"
             >
-              <span>Ouvrir le projet : {selectedNode.projectLabel}</span>
+              <span>
+                {ts.openProjectPrefix} {selectedNode.projectLabel}
+              </span>
               <ArrowUpRight className="h-3.5 w-3.5" />
             </button>
           )}
@@ -1097,26 +1244,29 @@ export const SolarSynergySchematic: React.FC<SolarSynergySchematicProps> = ({
             ))}
           </ul>
 
-          {/* Clickable AC Badges */}
+          {/* Clickable Competence Badges */}
           <div className="flex flex-col justify-between gap-2 rounded-xl border border-white/10 bg-white/[0.02] p-3.5 lg:col-span-4">
             <span className="micro-label text-[0.64rem] text-[#e2c08a]">
-              Compétences AC liées
+              {ts.linkedSkills}
             </span>
             <div className="flex flex-wrap gap-1.5">
-              {selectedNode.acCodes.map((acCode) => (
+              {linkedCompetences.map((block) => (
                 <button
-                  key={acCode}
+                  key={block.id}
                   type="button"
-                  onClick={() => onNavigateAc?.(acCode)}
-                  disabled={!onNavigateAc}
+                  onClick={() => onNavigateCompetence?.(block)}
+                  disabled={!onNavigateCompetence}
                   className={`inline-flex items-center gap-1 rounded-full border border-[#e2c08a]/40 bg-[#d57a2a]/12 px-2.5 py-1 text-xs font-medium text-[#e2c08a] transition-colors ${
-                    onNavigateAc
+                    onNavigateCompetence
                       ? 'cursor-pointer hover:border-[#e2c08a] hover:bg-[#e2c08a] hover:text-[#070504]'
                       : 'cursor-default'
                   }`}
                 >
-                  <span>{acCode}</span>
-                  {onNavigateAc && <ArrowUpRight className="h-3 w-3" />}
+                  <span>
+                    {getCompetenceDisplayName(block.competence, lang)} ·{' '}
+                    {tl.levelShort} {block.levelNumber}
+                  </span>
+                  {onNavigateCompetence && <ArrowUpRight className="h-3 w-3" />}
                 </button>
               ))}
             </div>

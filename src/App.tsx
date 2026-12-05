@@ -12,10 +12,13 @@ import { AcDetailView } from './pages/AcDetailView';
 import { CompetencesPage } from './pages/CompetencesPage';
 import { ContactPage } from './pages/ContactPage';
 import { HomePage } from './pages/HomePage';
-import { PersoProjectsPage } from './pages/PersoProjectsPage';
 import { ProjectDetailView } from './pages/ProjectDetailView';
 import { ProjectsPage } from './pages/ProjectsPage';
-import type { NavRoute, ProjectImage } from './types/portfolio';
+import type {
+  CompetenceBlock,
+  NavRoute,
+  ProjectImage,
+} from './types/portfolio';
 
 interface LightboxState {
   images: ProjectImage[];
@@ -30,7 +33,6 @@ export default function App() {
     goProjectDetail,
     goCompetences,
     goAcDetail,
-    goPersoProjects,
     goContact,
     goBack,
   } = usePortfolioRoute();
@@ -50,6 +52,18 @@ export default function App() {
     setLightbox(null);
   }, []);
 
+  const handleSelectCompetenceBlock = useCallback(
+    (block: CompetenceBlock) => {
+      goCompetences({
+        competence: block.competence,
+        level: block.butLevel,
+        blockId: block.id,
+        section: 'blocks',
+      });
+    },
+    [goCompetences]
+  );
+
   const handleNavbarNavigate = useCallback(
     (route: NavRoute) => {
       switch (route) {
@@ -62,15 +76,12 @@ export default function App() {
         case 'competences':
           goCompetences();
           break;
-        case 'projets-perso':
-          goPersoProjects();
-          break;
         case 'contact':
           goContact();
           break;
       }
     },
-    [goHome, goProjects, goCompetences, goPersoProjects, goContact]
+    [goHome, goProjects, goCompetences, goContact]
   );
 
   let viewKey: string = routeState.route;
@@ -83,8 +94,8 @@ export default function App() {
         projectId={routeState.projectId}
         onBack={() => goBack('projets')}
         onSelectProject={goProjectDetail}
-        onSelectAc={goAcDetail}
-        onGoPersoProjects={goPersoProjects}
+        onSelectCompetence={handleSelectCompetenceBlock}
+        onGoPersoProjects={() => goProjects({ category: 'perso' })}
         onOpenLightbox={openLightbox}
       />
     );
@@ -94,6 +105,14 @@ export default function App() {
       <AcDetailView
         acCode={routeState.acCode}
         onBackToCompetences={() => goCompetences()}
+        onBackToCompetenceBlock={(ac) =>
+          goCompetences({
+            competence: ac.competenceName,
+            level: ac.butLevel,
+            blockId: ac.blockId,
+            section: 'blocks',
+          })
+        }
         onSelectAc={goAcDetail}
         onSelectProject={goProjectDetail}
         onOpenLightbox={openLightbox}
@@ -107,8 +126,7 @@ export default function App() {
             onGoProjects={goProjects}
             onSelectProject={goProjectDetail}
             onGoCompetences={goCompetences}
-            onSelectAc={goAcDetail}
-            onGoPersoProjects={goPersoProjects}
+            onSelectCompetence={handleSelectCompetenceBlock}
             onGoContact={goContact}
           />
         );
@@ -129,9 +147,9 @@ export default function App() {
               goProjects({ category: routeState.projectCategory })
             }
             onSelectProject={goProjectDetail}
-            onSelectAc={goAcDetail}
+            onSelectCompetence={handleSelectCompetenceBlock}
             onGoCompetences={() => goCompetences()}
-            onGoPersoProjects={goPersoProjects}
+            onOpenLightbox={openLightbox}
           />
         );
         break;
@@ -141,19 +159,12 @@ export default function App() {
           <CompetencesPage
             competenceFilter={routeState.competenceFilter}
             levelFilter={routeState.levelFilter}
+            activeBlockId={routeState.blockId}
+            activeSection={routeState.section}
             onChangeFilters={goCompetences}
             onSelectAc={goAcDetail}
             onSelectProject={goProjectDetail}
-          />
-        );
-        break;
-
-      case 'projets-perso':
-        activeView = (
-          <PersoProjectsPage
-            onSelectProject={goProjectDetail}
-            onSelectAc={goAcDetail}
-            onOpenLightbox={openLightbox}
+            onGoProjects={goProjects}
           />
         );
         break;
@@ -165,7 +176,7 @@ export default function App() {
   }
 
   return (
-    <div className="relative flex min-h-screen flex-col bg-[#070504] text-white">
+    <div className="relative flex min-h-screen flex-col bg-[var(--bg)] text-[var(--text)] transition-colors duration-300">
       <AmbientBackdrop />
       <CustomCursor />
       <Preloader />
@@ -191,6 +202,7 @@ export default function App() {
 
       <Footer
         onNavigateHome={goHome}
+        onNavigateProjects={() => goProjects()}
         onNavigateCompetences={() => goCompetences()}
       />
 

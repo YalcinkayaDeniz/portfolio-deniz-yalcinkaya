@@ -11,6 +11,8 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { Reveal } from '../components/ui/Reveal';
+import { useLanguage } from '../contexts/LanguageContext';
+import { UI_TEXT } from '../data/i18n';
 import { CONTACT_LINKS, PROFILE_DATA } from '../data/profile';
 
 interface DoubleArrowProps {
@@ -28,6 +30,9 @@ const DoubleArrow: React.FC<DoubleArrowProps> = ({ className = '' }) => (
 );
 
 export const ContactPage: React.FC = () => {
+  const { lang } = useLanguage();
+  const t = UI_TEXT[lang].contact;
+
   const [copied, setCopied] = useState(false);
   const copyTimerRef = useRef<number | null>(null);
 
@@ -51,7 +56,6 @@ export const ContactPage: React.FC = () => {
       await navigator.clipboard.writeText(CONTACT_LINKS.email);
       setCopied(true);
     } catch {
-      // Fallback textarea copy if clipboard API is unavailable
       const input = document.createElement('textarea');
       input.value = CONTACT_LINKS.email;
       input.style.position = 'fixed';
@@ -79,22 +83,22 @@ export const ContactPage: React.FC = () => {
     const trimmedMessage = message.trim();
 
     if (!trimmedName || !trimmedEmail || !trimmedSubject || !trimmedMessage) {
-      setFormError('Veuillez renseigner tous les champs avant l’envoi.');
+      setFormError(t.errRequired);
       setFormSent(false);
       return;
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(trimmedEmail)) {
-      setFormError('Veuillez saisir une adresse e-mail valide.');
+      setFormError(t.errInvalidEmail);
       setFormSent(false);
       return;
     }
 
     setFormError(null);
     const bodyLines = [
-      `Nom : ${trimmedName}`,
-      `Email : ${trimmedEmail}`,
+      `Name: ${trimmedName}`,
+      `Email: ${trimmedEmail}`,
       '',
       trimmedMessage,
     ].join('\n');
@@ -115,31 +119,22 @@ export const ContactPage: React.FC = () => {
           className="svc-plaque p-6 sm:p-10 lg:p-12"
         >
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
-            {/* ============================================================
-                COLONNE GAUCHE : EYEBROW + TITRE GÉANT + 3 PILULES .glass
-            ============================================================ */}
+            {/* COLONNE GAUCHE */}
             <div className="flex flex-col justify-between gap-8 lg:col-span-6">
               <div>
-                <p className="micro-label text-[#e2c08a]">
-                  TOULON, FRANCE · DISPONIBLE POUR ÉCHANGES &amp; OPPORTUNITÉS
-                  INGÉNIEUR / INDUSTRIE
-                </p>
+                <p className="micro-label text-[#e2c08a]">{t.eyebrow}</p>
                 <h1
                   id="contact-page-title"
                   className="mt-4 font-display text-4xl font-medium leading-[1.02] tracking-[-0.025em] text-white sm:text-5xl lg:text-[3.75rem]"
                 >
-                  Construisons des systèmes fiables.
+                  {t.title}
                 </h1>
                 <p className="mt-5 max-w-xl text-sm leading-relaxed text-[#bcb6ad] sm:text-base">
-                  Apprenti en BUT 3 GEII (Parcours AII) à l’IUT de Toulon et
-                  alternant au Département 2EA de Naval Group, je suis à votre
-                  disposition pour échanger autour de projets d’électronique,
-                  d’automatisme industriel, de MCO ou d’une poursuite en école
-                  d’ingénieurs.
+                  {t.intro}
                 </p>
               </div>
 
-              {/* 3 pilules .glass interactives avec double flèche animée */}
+              {/* 3 pilules .glass interactives */}
               <div className="flex flex-col gap-3.5">
                 {/* Pilule 1 : Email direct + Copier en 1 clic */}
                 <div className="glass flex flex-wrap items-center justify-between gap-3 rounded-3xl px-5 py-4 transition-colors hover:border-[#e2c08a]/50">
@@ -152,7 +147,7 @@ export const ContactPage: React.FC = () => {
                     </span>
                     <div className="min-w-0">
                       <p className="micro-label text-[0.62rem] text-[#928b81]">
-                        E-MAIL DIRECT
+                        {t.directEmail}
                       </p>
                       <p className="truncate font-display text-base font-medium text-white group-hover:text-[#e2c08a]">
                         {CONTACT_LINKS.email}
@@ -173,12 +168,12 @@ export const ContactPage: React.FC = () => {
                     {copied ? (
                       <>
                         <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Copié !</span>
+                        <span>{t.copied}</span>
                       </>
                     ) : (
                       <>
                         <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Copier</span>
+                        <span>{t.copy}</span>
                       </>
                     )}
                   </button>
@@ -197,10 +192,10 @@ export const ContactPage: React.FC = () => {
                     </span>
                     <div className="min-w-0">
                       <p className="micro-label text-[0.62rem] text-[#928b81]">
-                        LINKEDIN
+                        {t.linkedinLabel}
                       </p>
                       <p className="truncate font-display text-base font-medium text-white group-hover:text-[#e2c08a]">
-                        Deniz YALCINKAYA — Profil professionnel
+                        {t.linkedinValue}
                       </p>
                     </div>
                   </div>
@@ -220,10 +215,10 @@ export const ContactPage: React.FC = () => {
                     </span>
                     <div className="min-w-0">
                       <p className="micro-label text-[0.62rem] text-[#928b81]">
-                        GITHUB
+                        {t.githubLabel}
                       </p>
                       <p className="truncate font-display text-base font-medium text-white group-hover:text-[#e2c08a]">
-                        github.com/deniz-yalcinkaya
+                        github.com/YalcinkayaDeniz
                       </p>
                     </div>
                   </div>
@@ -232,11 +227,8 @@ export const ContactPage: React.FC = () => {
               </div>
             </div>
 
-            {/* ============================================================
-                COLONNE DROITE : PLAQUE CV (PDF) + FORMULAIRE RAPIDE
-            ============================================================ */}
+            {/* COLONNE DROITE : PLAQUE CV + FORMULAIRE */}
             <div className="flex flex-col gap-6 lg:col-span-6">
-              {/* Plaque .glass.plaque-ring dédiée au CV (PDF) */}
               <div className="glass plaque-ring rounded-[34px] p-6 sm:p-7">
                 <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/10 pb-4">
                   <div className="flex items-center gap-3">
@@ -245,7 +237,7 @@ export const ContactPage: React.FC = () => {
                     </span>
                     <div>
                       <p className="micro-label text-[0.64rem] text-[#e2c08a]">
-                        CURRICULUM VITAE · PDF
+                        {t.cvEyebrow}
                       </p>
                       <h2 className="font-display text-xl font-medium text-white">
                         {PROFILE_DATA.fullName}
@@ -254,49 +246,25 @@ export const ContactPage: React.FC = () => {
                   </div>
 
                   <span className="rounded-full border border-white/15 bg-white/[0.05] px-3 py-1 text-[11px] text-[#bcb6ad]">
-                    Mise à jour 2026
+                    {t.updated2026}
                   </span>
                 </div>
 
                 <ul className="mt-4 space-y-2 text-xs leading-relaxed text-[#bcb6ad] sm:text-sm">
-                  <li className="flex items-start gap-2">
-                    <ShieldCheck
-                      className="mt-0.5 h-4 w-4 shrink-0 text-[#d57a2a]"
-                      aria-hidden="true"
-                    />
-                    <span>
-                      <strong className="font-medium text-white">
-                        BUT 3 GEII Parcours AII
-                      </strong>{' '}
-                      — IUT de Toulon (Campus de La Garde)
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <ShieldCheck
-                      className="mt-0.5 h-4 w-4 shrink-0 text-[#d57a2a]"
-                      aria-hidden="true"
-                    />
-                    <span>
-                      <strong className="font-medium text-white">
-                        3 ans d’alternance Naval Group Toulon
-                      </strong>{' '}
-                      — Département 2EA (MCO Bâtiments de surface &amp;
-                      Sous-marins)
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <ShieldCheck
-                      className="mt-0.5 h-4 w-4 shrink-0 text-[#d57a2a]"
-                      aria-hidden="true"
-                    />
-                    <span>
-                      <strong className="font-medium text-white">
-                        Habilitation électrique BR
-                      </strong>{' '}
-                      · Électronique (KiCad), Automatisme, Supervision (LabView /
-                      ESP32 / Shelly EM)
-                    </span>
-                  </li>
+                  {t.cvBullets.map((item) => (
+                    <li key={item.bold} className="flex items-start gap-2">
+                      <ShieldCheck
+                        className="mt-0.5 h-4 w-4 shrink-0 text-[#d57a2a]"
+                        aria-hidden="true"
+                      />
+                      <span>
+                        <strong className="font-medium text-white">
+                          {item.bold}
+                        </strong>{' '}
+                        {item.rest}
+                      </span>
+                    </li>
+                  ))}
                 </ul>
 
                 <div className="mt-5 flex flex-wrap gap-3">
@@ -306,7 +274,7 @@ export const ContactPage: React.FC = () => {
                     className="btn-pill btn-pill-solid text-xs sm:text-sm"
                   >
                     <Download className="h-4 w-4" aria-hidden="true" />
-                    <span>Télécharger le CV (PDF) ↓</span>
+                    <span>{t.downloadCv}</span>
                   </a>
                   <a
                     href={CONTACT_LINKS.cvUrl}
@@ -314,13 +282,12 @@ export const ContactPage: React.FC = () => {
                     rel="noreferrer"
                     className="btn-pill text-xs sm:text-sm"
                   >
-                    <span>Aperçu dans un onglet ↗</span>
+                    <span>{t.openTab}</span>
                     <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                   </a>
                 </div>
               </div>
 
-              {/* Formulaire de contact rapide */}
               <form
                 onSubmit={handleFormSubmit}
                 noValidate
@@ -328,10 +295,10 @@ export const ContactPage: React.FC = () => {
               >
                 <div className="mb-4">
                   <p className="micro-label text-[0.64rem] text-[#e2c08a]">
-                    MESSAGE DIRECT
+                    {t.formEyebrow}
                   </p>
                   <h2 className="mt-1 font-display text-lg font-medium text-white sm:text-xl">
-                    Envoyer un message rapide
+                    {t.formTitle}
                   </h2>
                 </div>
 
@@ -341,14 +308,14 @@ export const ContactPage: React.FC = () => {
                       htmlFor="contact-name"
                       className="mb-1.5 block text-xs font-medium text-[#bcb6ad]"
                     >
-                      Nom / Entreprise
+                      {t.nameLabel}
                     </label>
                     <input
                       id="contact-name"
                       type="text"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      placeholder="Ex. Jean Dupont · Naval Group"
+                      placeholder={t.namePlaceholder}
                       required
                       className="w-full rounded-2xl border border-white/15 bg-black/45 px-4 py-2.5 text-sm text-white placeholder:text-[#928b81]/70 focus:border-[#e2c08a] focus:outline-none"
                     />
@@ -359,14 +326,14 @@ export const ContactPage: React.FC = () => {
                       htmlFor="contact-email"
                       className="mb-1.5 block text-xs font-medium text-[#bcb6ad]"
                     >
-                      Adresse e-mail
+                      {t.emailLabel}
                     </label>
                     <input
                       id="contact-email"
                       type="email"
                       value={senderEmail}
                       onChange={(e) => setSenderEmail(e.target.value)}
-                      placeholder="nom@entreprise.fr"
+                      placeholder={t.emailPlaceholder}
                       required
                       className="w-full rounded-2xl border border-white/15 bg-black/45 px-4 py-2.5 text-sm text-white placeholder:text-[#928b81]/70 focus:border-[#e2c08a] focus:outline-none"
                     />
@@ -378,14 +345,14 @@ export const ContactPage: React.FC = () => {
                     htmlFor="contact-subject"
                     className="mb-1.5 block text-xs font-medium text-[#bcb6ad]"
                   >
-                    Objet
+                    {t.subjectLabel}
                   </label>
                   <input
                     id="contact-subject"
                     type="text"
                     value={subject}
                     onChange={(e) => setSubject(e.target.value)}
-                    placeholder="Ex. Échange alternance / poursuite d’études / projet"
+                    placeholder={t.subjectPlaceholder}
                     required
                     className="w-full rounded-2xl border border-white/15 bg-black/45 px-4 py-2.5 text-sm text-white placeholder:text-[#928b81]/70 focus:border-[#e2c08a] focus:outline-none"
                   />
@@ -396,14 +363,14 @@ export const ContactPage: React.FC = () => {
                     htmlFor="contact-message"
                     className="mb-1.5 block text-xs font-medium text-[#bcb6ad]"
                   >
-                    Message
+                    {t.messageLabel}
                   </label>
                   <textarea
                     id="contact-message"
                     rows={4}
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
-                    placeholder="Votre message..."
+                    placeholder={t.messagePlaceholder}
                     required
                     className="w-full resize-y rounded-2xl border border-white/15 bg-black/45 px-4 py-2.5 text-sm text-white placeholder:text-[#928b81]/70 focus:border-[#e2c08a] focus:outline-none"
                   />
@@ -423,21 +390,20 @@ export const ContactPage: React.FC = () => {
                     role="status"
                     className="mt-3 rounded-xl border border-emerald-400/40 bg-emerald-500/12 px-3.5 py-2 text-xs text-emerald-200"
                   >
-                    Votre messagerie vient d’être ouverte avec le message
-                    pré-rempli à destination de {CONTACT_LINKS.email}.
+                    {t.sentStatusPrefix} {CONTACT_LINKS.email}.
                   </p>
                 )}
 
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
                   <span className="text-[11px] text-[#928b81]">
-                    Ouverture directe via client mail ({CONTACT_LINKS.email})
+                    {t.directMailClient} ({CONTACT_LINKS.email})
                   </span>
                   <button
                     type="submit"
                     className="btn-pill btn-pill-solid text-xs sm:text-sm"
                   >
                     <Send className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Envoyer le message</span>
+                    <span>{t.sendBtn}</span>
                   </button>
                 </div>
               </form>

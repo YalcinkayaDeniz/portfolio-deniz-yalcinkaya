@@ -1,5 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { Moon, Sun } from 'lucide-react';
+import { useLanguage } from '../../contexts/LanguageContext';
+import { useTheme } from '../../contexts/ThemeContext';
+import { UI_TEXT } from '../../data/i18n';
 import { CONTACT_LINKS, PROFILE_DATA } from '../../data/profile';
 import type { NavRoute } from '../../types/portfolio';
 
@@ -14,19 +18,22 @@ interface NavItemConfig {
   href: string;
 }
 
-const NAV_ITEMS: NavItemConfig[] = [
-  { route: 'accueil', label: 'Accueil', href: '#/accueil' },
-  { route: 'projets', label: 'Projets & Alternance', href: '#/projets' },
-  { route: 'competences', label: 'Compétences', href: '#/competences' },
-  { route: 'projets-perso', label: 'Projets Perso', href: '#/projets-perso' },
-  { route: 'contact', label: 'Contact / CV', href: '#/contact' },
-];
-
 export const Navbar: React.FC<NavbarProps> = ({ activeRoute, onNavigate }) => {
+  const { theme, toggleTheme } = useTheme();
+  const { lang, setLang } = useLanguage();
+  const t = UI_TEXT[lang];
+
   const [isScrolled, setIsScrolled] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.scrollY > 12 : false
   );
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const navItems: NavItemConfig[] = [
+    { route: 'accueil', label: t.nav.home, href: '#/accueil' },
+    { route: 'projets', label: t.nav.projects, href: '#/projets' },
+    { route: 'competences', label: t.nav.competences, href: '#/competences' },
+    { route: 'contact', label: t.nav.contact, href: '#/contact' },
+  ];
 
   useEffect(() => {
     const handleScroll = () => {
@@ -64,19 +71,21 @@ export const Navbar: React.FC<NavbarProps> = ({ activeRoute, onNavigate }) => {
     onNavigate(route);
   };
 
+  const isLight = theme === 'light';
+
   return (
     <>
       <header
         className={`nav ${isScrolled || mobileMenuOpen ? 'pill' : ''}`}
         role="banner"
       >
-        <div className="mx-auto flex h-full max-w-[1400px] items-center justify-between px-4 sm:px-6">
+        <div className="mx-auto flex h-full max-w-[1400px] items-center justify-between gap-2 px-3 sm:px-6">
           {/* Gauche : Monogramme géométrique DY + Identité */}
           <a
             href="#/accueil"
             onClick={(e) => handleLinkClick(e, 'accueil')}
-            aria-label="Retour à l'accueil — YALCINKAYA Deniz"
-            className="group flex shrink-0 items-center gap-3 rounded-full py-1 pr-2 text-left transition-opacity hover:opacity-90"
+            aria-label={t.nav.backHomeAria}
+            className="group flex shrink-0 items-center gap-2.5 rounded-full py-1 pr-2 text-left transition-opacity hover:opacity-90 sm:gap-3"
           >
             <span className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/[0.04] transition-colors group-hover:border-[#e2c08a]/60">
               <svg
@@ -90,20 +99,20 @@ export const Navbar: React.FC<NavbarProps> = ({ activeRoute, onNavigate }) => {
                 {/* Cadre octogonal subtil */}
                 <path
                   d="M8.5 3.5H19.5L24.5 8.5V19.5L19.5 24.5H8.5L3.5 19.5V8.5L8.5 3.5Z"
-                  stroke="rgba(255,255,255,0.22)"
+                  stroke={isLight ? 'rgba(28,21,16,0.22)' : 'rgba(255,255,255,0.22)'}
                   strokeWidth="1.2"
                 />
-                {/* D géométrique blanc */}
+                {/* D géométrique */}
                 <path
                   d="M7.5 8.5H11.5C13.8 8.5 15.2 10.1 15.2 14C15.2 17.9 13.8 19.5 11.5 19.5H7.5V8.5Z"
-                  stroke="#FFFFFF"
+                  stroke={isLight ? '#1c1510' : '#FFFFFF'}
                   strokeWidth="1.8"
                   strokeLinejoin="round"
                 />
                 {/* Y géométrique ambre */}
                 <path
                   d="M15.8 8.5L18.8 14L21.8 8.5M18.8 14V19.5"
-                  stroke="#e2c08a"
+                  stroke={isLight ? '#9a4b14' : '#e2c08a'}
                   strokeWidth="1.8"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -121,12 +130,12 @@ export const Navbar: React.FC<NavbarProps> = ({ activeRoute, onNavigate }) => {
             </span>
           </a>
 
-          {/* Centre Desktop (>= 1040px) : 5 rubriques avec pilule active animée */}
+          {/* Centre Desktop (>= 1040px) : 4 rubriques avec pilule active animée */}
           <nav
-            aria-label="Navigation principale"
+            aria-label={t.nav.mainNavAria}
             className="hidden min-[1040px]:flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] p-1"
           >
-            {NAV_ITEMS.map((item) => {
+            {navItems.map((item) => {
               const isActive = activeRoute === item.route;
               return (
                 <a
@@ -136,7 +145,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeRoute, onNavigate }) => {
                   aria-current={isActive ? 'page' : undefined}
                   className={`relative whitespace-nowrap rounded-full px-4 py-2 text-[13.5px] font-medium transition-colors duration-200 ${
                     isActive
-                      ? 'text-[#070504]'
+                      ? 'nav-pill-active-text'
                       : 'text-[#bcb6ad] hover:text-white'
                   }`}
                 >
@@ -148,7 +157,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeRoute, onNavigate }) => {
                         stiffness: 380,
                         damping: 32,
                       }}
-                      className="absolute inset-0 rounded-full bg-white shadow-[0_6px_20px_-6px_rgba(226,192,138,0.6)]"
+                      className="nav-pill-active-bg absolute inset-0 rounded-full"
                     />
                   )}
                   <span className="relative z-10">{item.label}</span>
@@ -157,14 +166,61 @@ export const Navbar: React.FC<NavbarProps> = ({ activeRoute, onNavigate }) => {
             })}
           </nav>
 
-          {/* Droite : CV (PDF) permanent + Burger mobile (< 1040px) */}
-          <div className="flex items-center gap-2.5">
+          {/* Droite : Langue FR/EN + Thème Sombre/Clair + CV (PDF) + Burger */}
+          <div className="flex items-center gap-2">
+            {/* Sélecteur FR | EN */}
+            <div
+              role="group"
+              aria-label={t.nav.langSwitchAria}
+              className="inline-flex items-center rounded-full border border-white/15 bg-white/[0.04] p-0.5 text-[11px] font-semibold"
+            >
+              <button
+                type="button"
+                onClick={() => setLang('fr')}
+                aria-pressed={lang === 'fr'}
+                className={`rounded-full px-2.5 py-1 transition-all ${
+                  lang === 'fr'
+                    ? 'pill-active'
+                    : 'text-[#bcb6ad] hover:text-white'
+                }`}
+              >
+                FR
+              </button>
+              <button
+                type="button"
+                onClick={() => setLang('en')}
+                aria-pressed={lang === 'en'}
+                className={`rounded-full px-2.5 py-1 transition-all ${
+                  lang === 'en'
+                    ? 'pill-active'
+                    : 'text-[#bcb6ad] hover:text-white'
+                }`}
+              >
+                EN
+              </button>
+            </div>
+
+            {/* Bascule Thème Sombre / Clair */}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={isLight ? t.nav.toDarkLabel : t.nav.toLightLabel}
+              title={isLight ? t.nav.toDarkLabel : t.nav.toLightLabel}
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/[0.05] text-white transition-colors hover:border-[#e2c08a] hover:text-[#e2c08a]"
+            >
+              {isLight ? (
+                <Moon className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Sun className="h-4 w-4 text-[#e2c08a]" aria-hidden="true" />
+              )}
+            </button>
+
             <a
               href={CONTACT_LINKS.cvUrl}
               download={CONTACT_LINKS.cvDownloadName}
               className="btn-pill hidden px-4 py-2 text-xs sm:inline-flex sm:text-[13px]"
             >
-              <span>CV (PDF)</span>
+              <span>{t.nav.cvPdf}</span>
               <span aria-hidden="true">↓</span>
             </a>
 
@@ -174,26 +230,24 @@ export const Navbar: React.FC<NavbarProps> = ({ activeRoute, onNavigate }) => {
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-nav-overlay"
               aria-label={
-                mobileMenuOpen
-                  ? 'Fermer le menu de navigation'
-                  : 'Ouvrir le menu de navigation'
+                mobileMenuOpen ? t.nav.closeMenuAria : t.nav.openMenuAria
               }
-              className="flex h-11 w-11 flex-col items-center justify-center gap-[5px] rounded-full border border-white/20 bg-white/[0.06] text-white transition-colors hover:border-white/40 min-[1040px]:hidden"
+              className="flex h-10 w-10 flex-col items-center justify-center gap-[5px] rounded-full border border-white/20 bg-white/[0.06] text-white transition-colors hover:border-white/40 min-[1040px]:hidden"
             >
               <span
-                className={`block h-[1.5px] w-5 bg-white transition-transform duration-300 ${
-                  mobileMenuOpen ? 'translate-y-[6.5px] rotate-45' : ''
-                }`}
+                className={`block h-[1.5px] w-5 transition-transform duration-300 ${
+                  isLight ? 'bg-[#1c1510]' : 'bg-white'
+                } ${mobileMenuOpen ? 'translate-y-[6.5px] rotate-45' : ''}`}
               />
               <span
-                className={`block h-[1.5px] w-5 bg-white transition-opacity duration-200 ${
-                  mobileMenuOpen ? 'opacity-0' : 'opacity-100'
-                }`}
+                className={`block h-[1.5px] w-5 transition-opacity duration-200 ${
+                  isLight ? 'bg-[#1c1510]' : 'bg-white'
+                } ${mobileMenuOpen ? 'opacity-0' : 'opacity-100'}`}
               />
               <span
-                className={`block h-[1.5px] w-5 bg-white transition-transform duration-300 ${
-                  mobileMenuOpen ? '-translate-y-[6.5px] -rotate-45' : ''
-                }`}
+                className={`block h-[1.5px] w-5 transition-transform duration-300 ${
+                  isLight ? 'bg-[#1c1510]' : 'bg-white'
+                } ${mobileMenuOpen ? '-translate-y-[6.5px] -rotate-45' : ''}`}
               />
             </button>
           </div>
@@ -207,7 +261,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeRoute, onNavigate }) => {
             id="mobile-nav-overlay"
             role="dialog"
             aria-modal="true"
-            aria-label="Menu de navigation mobile"
+            aria-label={t.nav.mobileNavAria}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -215,16 +269,18 @@ export const Navbar: React.FC<NavbarProps> = ({ activeRoute, onNavigate }) => {
             className="fixed inset-0 flex flex-col justify-between px-6 pt-24 pb-8 min-[1040px]:hidden"
             style={{
               zIndex: 195,
-              backgroundColor: 'rgba(7, 5, 4, 0.985)',
+              backgroundColor: isLight
+                ? 'rgba(246, 241, 233, 0.985)'
+                : 'rgba(7, 5, 4, 0.985)',
               backdropFilter: 'blur(24px)',
               WebkitBackdropFilter: 'blur(24px)',
             }}
           >
             <nav
-              aria-label="Navigation mobile"
+              aria-label={t.nav.mobileNavAria}
               className="flex flex-col gap-3 overflow-y-auto"
             >
-              {NAV_ITEMS.map((item, idx) => {
+              {navItems.map((item, idx) => {
                 const isActive = activeRoute === item.route;
                 return (
                   <motion.a
@@ -239,7 +295,9 @@ export const Navbar: React.FC<NavbarProps> = ({ activeRoute, onNavigate }) => {
                       ease: [0.16, 0.84, 0.3, 1],
                     }}
                     className={`group flex items-baseline justify-between border-b border-white/10 py-3 font-display text-[2.4rem] font-medium leading-[1.08] tracking-[-0.02em] transition-colors ${
-                      isActive ? 'text-[#e2c08a]' : 'text-white hover:text-[#e2c08a]'
+                      isActive
+                        ? 'text-[#e2c08a]'
+                        : 'text-white hover:text-[#e2c08a]'
                     }`}
                   >
                     <span>{item.label}</span>
@@ -257,7 +315,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeRoute, onNavigate }) => {
                 download={CONTACT_LINKS.cvDownloadName}
                 className="btn-pill btn-pill-solid w-full justify-center py-3 text-sm sm:w-auto"
               >
-                <span>CV (PDF)</span>
+                <span>{t.nav.cvPdf}</span>
                 <span aria-hidden="true">↓</span>
               </a>
               <a

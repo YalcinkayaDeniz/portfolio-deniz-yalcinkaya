@@ -1,7 +1,12 @@
-import { AC_FICHES } from './competences';
+import { AC_FICHES, COMPETENCE_BLOCKS } from './competences';
 import { TOOL_TAGS } from './profile';
 import { PROJECTS } from './projects';
-import type { AcFiche, Project, ToolTag } from '../types/portfolio';
+import type {
+  AcFiche,
+  CompetenceBlock,
+  Project,
+  ToolTag,
+} from '../types/portfolio';
 
 export function getProjectById(id: string): Project | undefined {
   return PROJECTS.find((project) => project.id === id);
@@ -81,4 +86,49 @@ export function getAcsForTool(toolIdOrLabel: string): AcFiche[] {
   return tool.acCodes
     .map((code) => getAcByCode(code))
     .filter((ac): ac is AcFiche => Boolean(ac));
+}
+
+export function getCompetenceBlockById(
+  blockId: string
+): CompetenceBlock | undefined {
+  return COMPETENCE_BLOCKS.find((block) => block.id === blockId);
+}
+
+export function getCompetenceBlocksForAcCodes(
+  acCodes: string[]
+): CompetenceBlock[] {
+  const matchedBlockIds = new Set<string>();
+  for (const code of acCodes) {
+    const ac = getAcByCode(code);
+    if (ac) {
+      matchedBlockIds.add(ac.blockId);
+    }
+  }
+  return COMPETENCE_BLOCKS.filter((block) => matchedBlockIds.has(block.id));
+}
+
+export function getCompetenceBlocksForProject(
+  projectId: string
+): CompetenceBlock[] {
+  const acs = getAcsForProject(projectId);
+  const matchedBlockIds = new Set(acs.map((ac) => ac.blockId));
+  return COMPETENCE_BLOCKS.filter((block) => matchedBlockIds.has(block.id));
+}
+
+export function getProjectsForCompetenceBlock(blockId: string): Project[] {
+  const block = getCompetenceBlockById(blockId);
+  if (!block) {
+    return [];
+  }
+  const seen = new Set<string>();
+  const result: Project[] = [];
+  for (const code of block.acCodes) {
+    for (const project of getProjectsForAc(code)) {
+      if (!seen.has(project.id)) {
+        seen.add(project.id);
+        result.push(project);
+      }
+    }
+  }
+  return result;
 }

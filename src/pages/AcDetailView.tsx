@@ -13,37 +13,36 @@ import {
 } from 'lucide-react';
 import { DiagnosticCMTSchematic } from '../components/schematics/DiagnosticCMTSchematic';
 import { Reveal } from '../components/ui/Reveal';
-import { AC_FICHES } from '../data/competences';
-import { getAcByCode, getProjectsForAc } from '../data/relations';
-import type { ProjectCategory, ProjectImage } from '../types/portfolio';
+import { useLanguage } from '../contexts/LanguageContext';
+import { UI_TEXT, getCategoryLabel } from '../data/i18n';
+import {
+  getLocalizedAcByCode,
+  getLocalizedAcFiches,
+  getLocalizedProjectsForAc,
+} from '../data/localized';
+import type { AcFiche, ProjectImage } from '../types/portfolio';
 
 export interface AcDetailViewProps {
   acCode: string;
   onBackToCompetences: () => void;
+  onBackToCompetenceBlock?: (ac: AcFiche) => void;
   onSelectAc: (acCode: string) => void;
   onSelectProject: (projectId: string) => void;
   onOpenLightbox: (images: ProjectImage[], initialIndex?: number) => void;
 }
 
-function getCategoryLabel(category: ProjectCategory): string {
-  switch (category) {
-    case 'sae':
-      return 'SAÉ IUT';
-    case 'naval':
-      return 'Alternance Naval Group';
-    case 'perso':
-      return 'Projet Perso';
-  }
-}
-
 export const AcDetailView: React.FC<AcDetailViewProps> = ({
   acCode,
   onBackToCompetences,
+  onBackToCompetenceBlock,
   onSelectAc,
   onSelectProject,
   onOpenLightbox,
 }) => {
-  const ac = useMemo(() => getAcByCode(acCode), [acCode]);
+  const { lang } = useLanguage();
+  const t = UI_TEXT[lang].acDetail;
+  const allAcs = useMemo(() => getLocalizedAcFiches(lang), [lang]);
+  const ac = useMemo(() => getLocalizedAcByCode(acCode, lang), [acCode, lang]);
   const [selectedTraceId, setSelectedTraceId] = useState<string>('all');
 
   useEffect(() => {
@@ -51,38 +50,36 @@ export const AcDetailView: React.FC<AcDetailViewProps> = ({
   }, [acCode]);
 
   const { prevAc, nextAc } = useMemo(() => {
-    const idx = AC_FICHES.findIndex((item) => item.code === acCode);
+    const idx = allAcs.findIndex((item) => item.code === acCode);
     if (idx === -1) {
-      return { prevAc: AC_FICHES[0], nextAc: AC_FICHES[1] };
+      return { prevAc: allAcs[0], nextAc: allAcs[1] };
     }
-    const prev = AC_FICHES[(idx - 1 + AC_FICHES.length) % AC_FICHES.length];
-    const next = AC_FICHES[(idx + 1) % AC_FICHES.length];
+    const prev = allAcs[(idx - 1 + allAcs.length) % allAcs.length];
+    const next = allAcs[(idx + 1) % allAcs.length];
     return { prevAc: prev, nextAc: next };
-  }, [acCode]);
+  }, [allAcs, acCode]);
 
   const linkedProjects = useMemo(
-    () => (ac ? getProjectsForAc(ac.code) : []),
-    [ac]
+    () => (ac ? getLocalizedProjectsForAc(ac.code, lang) : []),
+    [ac, lang]
   );
 
   if (!ac) {
     return (
       <div className="relative z-10 mx-auto max-w-[1100px] px-4 pt-32 pb-20 sm:px-8">
         <div className="svc-plaque p-8 text-center sm:p-12">
-          <p className="micro-label text-[#e2c08a]">FICHE AC INTROUVABLE</p>
+          <p className="micro-label text-[#e2c08a]">{t.notFoundEyebrow}</p>
           <h1 className="section-h2 mt-2 text-white">
-            Code compétence inconnu ({acCode})
+            {t.notFoundTitlePrefix} ({acCode})
           </h1>
-          <p className="mt-3 text-sm text-[#bcb6ad]">
-            Aucune fiche d’Apprentissage Critique ne correspond à ce code.
-          </p>
+          <p className="mt-3 text-sm text-[#bcb6ad]">{t.notFoundDesc}</p>
           <button
             type="button"
             onClick={onBackToCompetences}
             className="btn-pill btn-pill-solid mt-6 text-sm"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            <span>Retour aux compétences</span>
+            <span>{t.backToSkills}</span>
           </button>
         </div>
       </div>
@@ -92,7 +89,7 @@ export const AcDetailView: React.FC<AcDetailViewProps> = ({
   const visibleTraces =
     selectedTraceId === 'all'
       ? ac.traces
-      : ac.traces.filter((t) => t.id === selectedTraceId);
+      : ac.traces.filter((tr) => tr.id === selectedTraceId);
 
   const hasMultiTraces = ac.traces.length > 1;
 
@@ -107,12 +104,12 @@ export const AcDetailView: React.FC<AcDetailViewProps> = ({
             className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/[0.06] px-3.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-white hover:text-[#070504]"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Retour aux compétences</span>
+            <span>{t.backToSkills}</span>
           </button>
 
           {/* Fil d'Ariane */}
           <nav
-            aria-label="Fil d'Ariane"
+            aria-label="Breadcrumb"
             className="hidden items-center gap-2 text-xs text-[#bcb6ad] md:flex"
           >
             <button
@@ -120,10 +117,20 @@ export const AcDetailView: React.FC<AcDetailViewProps> = ({
               onClick={onBackToCompetences}
               className="hover:text-white"
             >
-              Compétences
+              {t.skillsBreadcrumb}
             </button>
             <span className="text-white/30">·</span>
-            <span>{ac.levelLabel}</span>
+            <button
+              type="button"
+              onClick={() =>
+                onBackToCompetenceBlock
+                  ? onBackToCompetenceBlock(ac)
+                  : onBackToCompetences()
+              }
+              className="hover:text-white"
+            >
+              {ac.levelLabel}
+            </button>
             <span className="text-white/30">·</span>
             <span className="font-display font-semibold text-[#e2c08a]">
               {ac.code}
@@ -135,7 +142,7 @@ export const AcDetailView: React.FC<AcDetailViewProps> = ({
           <button
             type="button"
             onClick={() => onSelectAc(prevAc.code)}
-            title={`AC précédent : ${prevAc.code}`}
+            title={`${prevAc.code}`}
             className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/[0.04] px-3 py-1.5 text-xs text-[#bcb6ad] transition-colors hover:border-white/35 hover:text-white"
           >
             <ArrowLeft className="h-3 w-3" aria-hidden="true" />
@@ -144,7 +151,7 @@ export const AcDetailView: React.FC<AcDetailViewProps> = ({
           <button
             type="button"
             onClick={() => onSelectAc(nextAc.code)}
-            title={`AC suivant : ${nextAc.code}`}
+            title={`${nextAc.code}`}
             className="inline-flex items-center gap-1 rounded-full border border-[#e2c08a]/40 bg-[#d57a2a]/15 px-3 py-1.5 text-xs font-medium text-[#e2c08a] transition-colors hover:border-[#e2c08a] hover:bg-[#e2c08a] hover:text-[#070504]"
           >
             <span>{nextAc.code}</span>
@@ -164,7 +171,9 @@ export const AcDetailView: React.FC<AcDetailViewProps> = ({
                 </span>
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-500/12 px-3 py-1 text-xs font-medium text-emerald-300">
                   <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{ac.butLevel} Validé</span>
+                  <span>
+                    {ac.butLevel} {t.validatedSuffix}
+                  </span>
                 </span>
                 <span className="rounded-full border border-white/15 bg-white/[0.04] px-3 py-1 text-xs text-[#bcb6ad]">
                   {ac.levelLabel}
@@ -178,7 +187,7 @@ export const AcDetailView: React.FC<AcDetailViewProps> = ({
             <div className="glass plaque-ring flex min-w-[240px] flex-col gap-2 rounded-3xl p-5 sm:p-6">
               <div className="flex items-center justify-between gap-2">
                 <span className="micro-label text-[0.64rem] text-[#e2c08a]">
-                  Évaluation acquise
+                  {t.acquiredEval}
                 </span>
                 <Award className="h-4 w-4 text-[#e2c08a]" aria-hidden="true" />
               </div>
@@ -197,9 +206,7 @@ export const AcDetailView: React.FC<AcDetailViewProps> = ({
                   }}
                 />
               </div>
-              <p className="text-[11px] text-[#bcb6ad]">
-                Conformité Portfolio IUT de Toulon · GEII
-              </p>
+              <p className="text-[11px] text-[#bcb6ad]">{t.iutConformity}</p>
             </div>
           </div>
         </header>
@@ -215,22 +222,19 @@ export const AcDetailView: React.FC<AcDetailViewProps> = ({
         >
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-white/10 pb-5">
             <div>
-              <p className="micro-label text-[#e2c08a]">
-                01 · TRACES &amp; PREUVES
-              </p>
+              <p className="micro-label text-[#e2c08a]">{t.bloc01Eyebrow}</p>
               <h2
                 id="ac-bloc-01"
                 className="mt-2 font-display text-2xl font-medium text-white sm:text-3xl"
               >
-                Éléments factuels et réalisations documentées
+                {t.bloc01Title}
               </h2>
             </div>
 
-            {/* Onglets si plusieurs traces (ex. AC22.01 : Trace 1 SNA Rubis 50% + Trace 2 Banc FDI 100%) */}
             {hasMultiTraces && (
               <div
                 role="tablist"
-                aria-label="Sélection des traces de preuve"
+                aria-label={t.bloc01Eyebrow}
                 className="flex flex-wrap gap-1.5 rounded-full border border-white/15 bg-white/[0.03] p-1"
               >
                 <button
@@ -240,11 +244,11 @@ export const AcDetailView: React.FC<AcDetailViewProps> = ({
                   onClick={() => setSelectedTraceId('all')}
                   className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
                     selectedTraceId === 'all'
-                      ? 'bg-white text-[#070504]'
+                      ? 'pill-active'
                       : 'text-[#bcb6ad] hover:text-white'
                   }`}
                 >
-                  Toutes les traces ({ac.traces.length})
+                  {t.allTraces} ({ac.traces.length})
                 </button>
                 {ac.traces.map((trace, idx) => {
                   const isActive = selectedTraceId === trace.id;
@@ -257,11 +261,11 @@ export const AcDetailView: React.FC<AcDetailViewProps> = ({
                       onClick={() => setSelectedTraceId(trace.id)}
                       className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
                         isActive
-                          ? 'bg-[#e2c08a] text-[#070504]'
+                          ? 'pill-active-gold'
                           : 'text-[#bcb6ad] hover:text-white'
                       }`}
                     >
-                      Trace {idx + 1} ({trace.score} %)
+                      {t.traceLabel} {idx + 1} ({trace.score} %)
                     </button>
                   );
                 })}
@@ -286,8 +290,8 @@ export const AcDetailView: React.FC<AcDetailViewProps> = ({
                   </div>
 
                   <span className="rounded-full border border-[#e2c08a]/50 bg-[#d57a2a]/20 px-3.5 py-1 font-display text-xs font-semibold text-[#e2c08a]">
-                    Score trace {hasMultiTraces ? `${tIdx + 1} ` : ''}:{' '}
-                    {trace.score} %
+                    {t.scoreTraceLabel}{' '}
+                    {hasMultiTraces ? `${tIdx + 1} ` : ''}: {trace.score} %
                   </span>
                 </div>
 
@@ -295,7 +299,6 @@ export const AcDetailView: React.FC<AcDetailViewProps> = ({
                   {trace.description}
                 </p>
 
-                {/* Photos haute définition cliquables ouvrant la Lightbox */}
                 {trace.images.length > 0 && (
                   <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {trace.images.map((img, imgIdx) => (
@@ -303,10 +306,10 @@ export const AcDetailView: React.FC<AcDetailViewProps> = ({
                         key={`${img.src}-${imgIdx}`}
                         type="button"
                         onClick={() => onOpenLightbox(trace.images, imgIdx)}
-                        aria-label={`Zoomer sur la preuve : ${img.caption}`}
+                        aria-label={`${t.zoomProofPrefix} ${img.caption}`}
                         className="group flex flex-col overflow-hidden rounded-2xl border border-white/15 bg-black/50 text-left transition-all hover:border-[#e2c08a]/65"
                       >
-                        <div className="relative aspect-[16/10] w-full overflow-hidden">
+                        <div className="keep-dark relative aspect-[16/10] w-full overflow-hidden">
                           <img
                             src={img.src}
                             alt={img.alt}
@@ -329,7 +332,7 @@ export const AcDetailView: React.FC<AcDetailViewProps> = ({
 
                 <div className="mt-4 rounded-2xl border border-white/10 bg-black/35 px-4 py-3 text-xs text-[#bcb6ad]">
                   <strong className="font-medium text-[#e2c08a]">
-                    Axe d’amélioration constaté sur cette trace :
+                    {t.axisOnTrace}
                   </strong>{' '}
                   {trace.improvementAxis}
                 </div>
@@ -356,17 +359,15 @@ export const AcDetailView: React.FC<AcDetailViewProps> = ({
         >
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="micro-label text-[#e2c08a]">02 · PROJETS LIÉS</p>
+              <p className="micro-label text-[#e2c08a]">{t.bloc02Eyebrow}</p>
               <h2
                 id="ac-bloc-02"
                 className="mt-2 font-display text-2xl font-medium text-white sm:text-3xl"
               >
-                Situations professionnelles &amp; SAÉ associées
+                {t.bloc02Title}
               </h2>
             </div>
-            <span className="text-xs text-[#bcb6ad]">
-              Navigation directe en 1 clic vers l’étude de cas complète
-            </span>
+            <span className="text-xs text-[#bcb6ad]">{t.bloc02Hint}</span>
           </div>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -377,7 +378,7 @@ export const AcDetailView: React.FC<AcDetailViewProps> = ({
                 onClick={() => onSelectProject(project.id)}
                 className="glass group flex flex-col overflow-hidden rounded-3xl text-left transition-all hover:-translate-y-0.5 hover:border-[#e2c08a]/60"
               >
-                <div className="relative aspect-[16/9] w-full overflow-hidden bg-black/60">
+                <div className="keep-dark relative aspect-[16/9] w-full overflow-hidden bg-black/60">
                   {project.coverImage ? (
                     <img
                       src={project.coverImage}
@@ -388,7 +389,7 @@ export const AcDetailView: React.FC<AcDetailViewProps> = ({
                   ) : (
                     <div className="flex h-full w-full items-end bg-gradient-to-br from-emerald-950/60 via-[#0d0907] to-[#241308] p-4">
                       <span className="text-[11px] uppercase tracking-[0.14em] text-[#bcb6ad]">
-                        Fiche technique · sans photo terrain
+                        {t.noPhotoLabel}
                       </span>
                     </div>
                   )}
@@ -397,7 +398,8 @@ export const AcDetailView: React.FC<AcDetailViewProps> = ({
                     className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070504]/85 via-transparent to-transparent"
                   />
                   <span className="absolute left-3 top-3 rounded-full border border-white/20 bg-black/65 px-2.5 py-0.5 text-[11px] font-medium text-[#e2c08a] backdrop-blur-md">
-                    {project.indexLabel} · {getCategoryLabel(project.category)}
+                    {project.indexLabel} ·{' '}
+                    {getCategoryLabel(project.category, lang, 'medium')}
                   </span>
                 </div>
 
@@ -415,7 +417,7 @@ export const AcDetailView: React.FC<AcDetailViewProps> = ({
                   </div>
 
                   <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-3 text-xs font-medium text-white/90">
-                    <span>Ouvrir l’étude de cas</span>
+                    <span>{t.openCaseStudy}</span>
                     <ArrowUpRight
                       className="h-4 w-4 text-[#e2c08a] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                       aria-hidden="true"
@@ -441,22 +443,19 @@ export const AcDetailView: React.FC<AcDetailViewProps> = ({
             <div>
               <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#e2c08a]">
                 <TrendingUp className="h-4 w-4" aria-hidden="true" />
-                <p className="micro-label text-[#e2c08a]">
-                  03 · AUTO-ÉVALUATION JUSTIFIÉE
-                </p>
+                <p className="micro-label text-[#e2c08a]">{t.bloc03Eyebrow}</p>
               </div>
               <h2
                 id="ac-bloc-03"
                 className="mt-2 font-display text-2xl font-medium text-white"
               >
-                Niveau acquis : {ac.evaluationDisplay}
+                {t.acquiredLevelPrefix} {ac.evaluationDisplay}
               </h2>
 
-              {/* Jauge animée */}
               <div className="mt-5 glass rounded-2xl p-4">
                 <div className="mb-2 flex items-center justify-between text-xs">
                   <span className="text-[#bcb6ad]">
-                    Maîtrise de la compétence ({ac.butLevel})
+                    {t.masteryLabel} ({ac.butLevel})
                   </span>
                   <span className="font-display font-semibold text-[#e2c08a]">
                     {ac.evaluationDisplay}
@@ -480,15 +479,14 @@ export const AcDetailView: React.FC<AcDetailViewProps> = ({
                 </div>
                 {ac.code === 'AC22.01' && (
                   <p className="mt-2 text-[11px] text-emerald-300">
-                    Progression démontrée sur le terrain : 50 % (SNA Rubis) →
-                    100 % (Validation complète du banc FDI).
+                    {t.ac2201ProgressNote}
                   </p>
                 )}
               </div>
 
               <div className="mt-5">
                 <p className="micro-label mb-2 text-[0.64rem] text-[#e2c08a]">
-                  Justification technique détaillée
+                  {t.detailedJustification}
                 </p>
                 <p className="text-sm leading-relaxed text-[#bcb6ad] sm:text-base">
                   {ac.justification}
@@ -497,8 +495,10 @@ export const AcDetailView: React.FC<AcDetailViewProps> = ({
             </div>
 
             <div className="mt-6 flex items-center justify-between border-t border-white/10 pt-4 text-xs text-[#928b81]">
-              <span>Bloc : {ac.levelLabel}</span>
-              <span className="text-emerald-300">Statut : Validé</span>
+              <span>
+                {t.blockPrefix} {ac.levelLabel}
+              </span>
+              <span className="text-emerald-300">{t.statusValidated}</span>
             </div>
           </section>
         </Reveal>
@@ -512,15 +512,13 @@ export const AcDetailView: React.FC<AcDetailViewProps> = ({
             <div>
               <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#e2c08a]">
                 <Target className="h-4 w-4" aria-hidden="true" />
-                <p className="micro-label text-[#e2c08a]">
-                  04 · AXES D’AMÉLIORATION
-                </p>
+                <p className="micro-label text-[#e2c08a]">{t.bloc04Eyebrow}</p>
               </div>
               <h2
                 id="ac-bloc-04"
                 className="mt-2 font-display text-2xl font-medium text-white"
               >
-                Recul critique professionnel &amp; pistes de progrès
+                {t.bloc04Title}
               </h2>
 
               <ul className="mt-5 space-y-3">
@@ -541,11 +539,11 @@ export const AcDetailView: React.FC<AcDetailViewProps> = ({
             </div>
 
             <div className="mt-6 rounded-2xl border border-white/10 bg-black/35 p-4 text-xs leading-relaxed text-[#bcb6ad]">
-              Ces axes alimentent directement la montée en autonomie visée en{' '}
+              {t.but3GrowthBefore}
               <strong className="font-medium text-white">
-                BUT 3 GEII Parcours AII (2026–2027)
-              </strong>{' '}
-              dans le cadre de l’alternance chez Naval Group.
+                {t.but3GrowthStrong}
+              </strong>
+              {t.but3GrowthAfter}
             </div>
           </section>
         </Reveal>
@@ -553,7 +551,7 @@ export const AcDetailView: React.FC<AcDetailViewProps> = ({
 
       {/* Navigation bas de page AC Précédent / Retour / AC Suivant */}
       <nav
-        aria-label="Navigation entre fiches AC"
+        aria-label={t.frameworkBtn}
         className="glass flex flex-col gap-3 rounded-3xl p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5"
       >
         <button
@@ -567,7 +565,7 @@ export const AcDetailView: React.FC<AcDetailViewProps> = ({
           />
           <div className="min-w-0">
             <p className="micro-label text-[0.6rem] text-[#928b81]">
-              Fiche AC précédente
+              {t.prevAc}
             </p>
             <p className="truncate font-display text-sm font-medium text-white">
               {prevAc.code} · {prevAc.title}
@@ -581,7 +579,7 @@ export const AcDetailView: React.FC<AcDetailViewProps> = ({
           className="inline-flex items-center justify-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-4 py-2 text-xs font-medium text-[#bcb6ad] transition-colors hover:text-white"
         >
           <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Référentiel (16 AC)</span>
+          <span>{t.frameworkBtn}</span>
         </button>
 
         <button
@@ -591,7 +589,7 @@ export const AcDetailView: React.FC<AcDetailViewProps> = ({
         >
           <div className="min-w-0">
             <p className="micro-label text-[0.6rem] text-[#928b81]">
-              Fiche AC suivante
+              {t.nextAc}
             </p>
             <p className="truncate font-display text-sm font-medium text-white">
               {nextAc.code} · {nextAc.title}

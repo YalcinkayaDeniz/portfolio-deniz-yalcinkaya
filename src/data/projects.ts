@@ -26,24 +26,24 @@ export const PROJECTS: Project[] = [
     metrics: [
       { label: 'Volume horaire', value: '90 h' },
       { label: 'CAO Électronique', value: 'KiCad + SysML' },
-      { label: 'AC couverts', value: 'AC11.01 · 02 · 03' },
+      { label: 'Compétence', value: 'Concevoir · Niv. 1' },
     ],
     coverImage: './images/preuves/smartlight-pcb-kicad-3d.png',
     gallery: [
       {
         src: './images/preuves/smartlight-pcb-kicad-3d.png',
         alt: 'Vue 3D du circuit imprimé SmartLight conçu sous KiCad',
-        caption: 'Rendu 3D du PCB SmartLight sous KiCad (AC11.02)',
+        caption: 'Rendu 3D du PCB SmartLight sous KiCad (Concevoir · Niv. 1)',
       },
       {
         src: './images/preuves/smartlight-sysml-bdd.png',
         alt: 'Diagramme SysML BDD du système SmartLight',
-        caption: 'Analyse fonctionnelle & structurelle SysML BDD (AC11.01)',
+        caption: 'Analyse fonctionnelle & structurelle SysML BDD (Concevoir · Niv. 1)',
       },
       {
         src: './images/preuves/smartlight-gerber-files.png',
         alt: 'Dossier de fabrication fichiers Gerber SmartLight',
-        caption: 'Dossier de fabrication et fichiers Gerber exportés (AC11.03)',
+        caption: 'Dossier de fabrication et fichiers Gerber exportés (Concevoir · Niv. 1)',
       },
     ],
     acCodes: ['AC11.01', 'AC11.02', 'AC11.03'],
@@ -81,7 +81,7 @@ export const PROJECTS: Project[] = [
         src: './images/preuves/maquette-domotique-automate.png',
         alt: 'Maquette domotique câblée avec automate programmable',
         caption:
-          'Maquette domotique et automate programmable lors des essais (AC12.01)',
+          'Maquette domotique et automate programmable lors des essais (Vérifier · Niv. 1)',
       },
     ],
     acCodes: ['AC12.01'],
@@ -118,13 +118,13 @@ export const PROJECTS: Project[] = [
       {
         src: './images/preuves/robot-ir-code-arduino.png',
         alt: 'Code Arduino pour le diagnostic du capteur infrarouge du robot',
-        caption: 'Programme Arduino et diagnostic du retour capteur IR (AC12.02)',
+        caption: 'Programme Arduino et diagnostic du retour capteur IR (Vérifier · Niv. 1)',
       },
       {
         src: './images/preuves/filtre-rauch-bode.png',
         alt: 'Diagramme de Bode du filtre passe-bande structure de Rauch',
         caption:
-          'Comparaison théorique vs mesures pratiques — Filtre de Rauch (AC12.03)',
+          'Comparaison théorique vs mesures pratiques — Filtre de Rauch (Vérifier · Niv. 1)',
       },
     ],
     acCodes: ['AC12.02', 'AC12.03'],
@@ -153,7 +153,7 @@ export const PROJECTS: Project[] = [
     metrics: [
       { label: 'Objectif', value: 'Dérisquage 90 %' },
       { label: 'Organe ajouté', value: 'Fusible entrée puissance' },
-      { label: 'AC couvert', value: 'AC21.02' },
+      { label: 'Compétence', value: 'Concevoir · Niv. 2' },
     ],
     coverImage: './images/preuves/ventilateur-industriel-schema-fusible.png',
     gallery: [
@@ -161,7 +161,7 @@ export const PROJECTS: Project[] = [
         src: './images/preuves/ventilateur-industriel-schema-fusible.png',
         alt: 'Schéma électrique avec fusible de protection en entrée de carte de puissance',
         caption:
-          'Insertion d’un fusible en entrée sur le schéma de la carte de puissance (AC21.02)',
+          'Insertion d’un fusible en entrée sur le schéma de la carte de puissance (Concevoir · Niv. 2)',
       },
     ],
     acCodes: ['AC21.02'],
@@ -182,7 +182,7 @@ export const PROJECTS: Project[] = [
     realization: [
       'Raccordement sécurisé des deux pinces ampèremétriques sur deux appareils distincts et configuration réseau Wi-Fi du Shelly EM (http://192.168.7.225).',
       'Validation des relevés Puissance 1 (12.17 W, PF 0.63), Puissance 2 (12.11 W, PF 0.62) et tension (242.82 V) directement sur le site HTTP du Shelly EM.',
-      'Analyse de cause racine (AC23.04) sur le VI LabView d’acquisition HTTP/JSON ("power", "reactive", "voltage", "is_valid") afin de rétablir l’affichage temps réel pour la supervision en automatisme.',
+      'Analyse de cause racine (Maintenir · Niv. 1) sur le VI LabView d’acquisition HTTP/JSON ("power", "reactive", "voltage", "is_valid") afin de rétablir l’affichage temps réel pour la supervision en automatisme.',
     ],
     proofsHighlights: [
       'Visualisation sur le site web HTTP Shelly EM (Puissance 1 & Puissance 2, PF, tension)',
@@ -200,13 +200,13 @@ export const PROJECTS: Project[] = [
         src: './images/preuves/sae401-shelly-em-ui.png',
         alt: 'Interface utilisateur web HTTP du module Shelly EM affichant Puissance 1 et Puissance 2',
         caption:
-          'Site HTTP du Shelly EM : visualisation en temps réel de Puissance 1 (12.17 W), Puissance 2 (12.11 W) et tension (AC24.02)',
+          'Site HTTP du Shelly EM : visualisation en temps réel de Puissance 1 (12.17 W), Puissance 2 (12.11 W) et tension (Intégrer · Niv. 1)',
       },
       {
         src: './images/preuves/sae401-labview-vi-http.png',
         alt: 'Diagramme bloc LabView VI pour la réception HTTP du compteur Shelly EM',
         caption:
-          'Programme LabView pour usage en automatisme (requête HTTP & indicateur « Puissance Emetteur 1 ») — analyse cause racine (AC23.04)',
+          'Programme LabView pour usage en automatisme (requête HTTP & indicateur « Puissance Emetteur 1 ») — Maintenir · Niv. 1',
       },
     ],
     acCodes: ['AC23.04', 'AC24.02'],
@@ -238,7 +238,7 @@ export const PROJECTS: Project[] = [
     metrics: [
       { label: 'Bâtiment', value: 'Frégates FDI' },
       { label: 'Intégration', value: 'Coffret + ABS 3D' },
-      { label: 'Validation essais', value: '100 % (AC22.01)' },
+      { label: 'Validation essais', value: '100 % (Vérifier · Niv. 2)' },
     ],
     coverImage: './images/preuves/naval-fdi-fregate.jpg',
     gallery: [
@@ -251,13 +251,13 @@ export const PROJECTS: Project[] = [
         src: './images/preuves/fdi-coffret-face-avant-cablee.jpg',
         alt: 'Face avant câblée du coffret de régulation de température FDI',
         caption:
-          'Face avant câblée : organes de commande, affichage et sécurité (AC24.01)',
+          'Face avant câblée : organes de commande, affichage et sécurité (Intégrer · Niv. 1)',
       },
       {
         src: './images/preuves/fdi-banc-equerre-3d-abs.png',
         alt: 'Équerre de fixation interne modélisée et imprimée en 3D ABS',
         caption:
-          'Modélisation CAO et impression 3D d’équerres internes en ABS (AC21.01)',
+          'Modélisation CAO Fusion 360 et impression 3D d’équerres internes en ABS (Concevoir · Niv. 2)',
       },
       {
         src: './images/preuves/fdi-banc-coffret-usine.jpg',
@@ -278,11 +278,11 @@ export const PROJECTS: Project[] = [
         src: './images/preuves/fdi-coffret-connectique-essais.png',
         alt: 'Connectique et essais de cycles de chauffe du banc FDI',
         caption:
-          'Connectique d’interface et campagne de tests de cycles de chauffe (AC22.01)',
+          'Connectique d’interface et campagne de tests de cycles de chauffe (Vérifier · Niv. 2)',
       },
     ],
     acCodes: ['AC21.01', 'AC22.01', 'AC22.02', 'AC24.01'],
-    tools: ['CAO & Imp. 3D'],
+    tools: ['Fusion 360', 'Bambu Studio (Slicer)'],
   },
   {
     id: 'naval-sna-rubis',
@@ -321,7 +321,7 @@ export const PROJECTS: Project[] = [
         src: './images/preuves/sna-rubis-groupe-convertisseur-force.jpg',
         alt: 'Groupe Convertisseur Force réversible 450V AC / 150V DC',
         caption:
-          'Groupe Convertisseur Force (GCF) testé à l’analyseur de puissance jusqu’à 64 kVA (AC22.01)',
+          'Groupe Convertisseur Force (GCF) testé à l’analyseur de puissance jusqu’à 64 kVA (Vérifier · Niv. 2)',
       },
     ],
     acCodes: ['AC22.01'],
@@ -340,19 +340,19 @@ export const PROJECTS: Project[] = [
     context:
       "Missions récurrentes de Maintien en Condition Opérationnelle (AT / IE / avaries hors AT) au sein du département 2EA sur bâtiments de surface : Chasseur de Mines Tripartite (CMT) Andromède et Frégate type La Fayette (FLF) Aconit.",
     realization: [
-      'Maintenance préventive (AC23.01) : contrôle et mesure de capacité des racks de condensateurs de propulsion électrique du CMT Andromède à l’aide d’un LCR-mètre BK880.',
-      'Maintenance corrective (AC23.02) : remise en état du bornier d’une carte électronique sur la chaîne de mesure de cran du Moteur Principal.',
-      "Diagnostic d'avarie (AC23.03) : recherche pas à pas sur schémas électroniques de l'origine d'un blocage (alarme visuelle) de la chaîne Gyromètre → Automate → Alarme visuelle → Relais → Stabilisation, complétée par l'expertise et le banc d'essai pompes hydrauliques des appareils à stabiliser FLF (Aconit).",
+      'Maintenance préventive (Maintenir · Niv. 1) : contrôle et mesure de capacité des racks de condensateurs de propulsion électrique du CMT Andromède à l’aide d’un LCR-mètre BK880.',
+      'Maintenance corrective (Maintenir · Niv. 1) : remise en état du bornier d’une carte électronique sur la chaîne de mesure de cran du Moteur Principal.',
+      "Diagnostic d'avarie (Maintenir · Niv. 1) : recherche pas à pas sur schémas électroniques de l'origine d'un blocage (alarme visuelle) de la chaîne Gyromètre → Automate → Alarme visuelle → Relais → Stabilisation, complétée par l'expertise et le banc d'essai pompes hydrauliques des appareils à stabiliser FLF (Aconit).",
     ],
     proofsHighlights: [
       'Mesures de capacité au LCR-mètre BK880 sur condensateurs de puissance',
       'Carte électronique de mesure de cran moteur remise en état',
-      'Chaîne fonctionnelle de diagnostic AC23.03 et banc hydraulique FLF Aconit',
+      'Chaîne fonctionnelle de diagnostic et banc hydraulique FLF Aconit',
     ],
     metrics: [
       { label: 'Bâtiments', value: 'CMT Andromède & FLF Aconit' },
       { label: 'Instrumentation', value: 'LCR-mètre BK880' },
-      { label: 'AC couverts', value: 'AC23.01 · 02 · 03' },
+      { label: 'Compétence', value: 'Maintenir · Niv. 1' },
     ],
     coverImage: './images/preuves/naval-cmt-andromede.jpg',
     gallery: [
@@ -365,25 +365,19 @@ export const PROJECTS: Project[] = [
         src: './images/preuves/cmt-condensateur-puissance.png',
         alt: 'Rack de condensateurs de puissance de propulsion électrique',
         caption:
-          'Condensateurs de puissance de la propulsion électrique — CMT Andromède (AC23.01)',
+          'Condensateurs de puissance de la propulsion électrique — CMT Andromède (Maintenir · Niv. 1)',
       },
       {
         src: './images/preuves/cmt-lcrmetre-bk880.png',
         alt: 'LCR-mètre BK880 utilisé pour le contrôle des condensateurs',
         caption:
-          'Mesure des valeurs de capacité au LCR-mètre BK880 (AC23.01)',
+          'Mesure des valeurs de capacité au LCR-mètre BK880 (Maintenir · Niv. 1)',
       },
       {
         src: './images/preuves/cmt-carte-electronique-cran-moteur.png',
         alt: 'Carte électronique de la chaîne de mesure de cran moteur principal',
         caption:
-          'Remise en état du bornier sur la carte de mesure de cran moteur (AC23.02)',
-      },
-      {
-        src: './images/preuves/naval-flf-aconit.jpg',
-        alt: 'Frégate type La Fayette FLF Aconit',
-        caption:
-          'Frégate type La Fayette (FLF) Aconit — expertise appareil à stabiliser',
+          'Remise en état du bornier sur la carte de mesure de cran moteur (Maintenir · Niv. 1)',
       },
       {
         src: './images/preuves/flf-banc-hydraulique-1.jpg',
@@ -445,7 +439,7 @@ export const PROJECTS: Project[] = [
       },
     ],
     acCodes: ['AC21.01', 'AC22.01', 'AC24.02'],
-    tools: ['ESP32 / Arduino', 'C / C++', 'Shelly EM', 'CAO & Imp. 3D'],
+    tools: ['ESP32 / Arduino', 'C / C++', 'Shelly EM', 'Fusion 360', 'Bambu Studio (Slicer)'],
     synergyProjectIds: ['perso-photovoltaique-3kw'],
     hasSchematic: 'solar-synergy',
   },

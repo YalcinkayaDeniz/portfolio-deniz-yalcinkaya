@@ -1,15 +1,24 @@
 import React from 'react';
-import { CONTACT_LINKS, PROFILE_DATA } from '../../data/profile';
+import { useLanguage } from '../../contexts/LanguageContext';
+import { UI_TEXT } from '../../data/i18n';
+import { getLocalizedProfile } from '../../data/localized';
+import { CONTACT_LINKS } from '../../data/profile';
 
 export interface FooterProps {
   onNavigateHome: () => void;
+  onNavigateProjects: () => void;
   onNavigateCompetences: () => void;
 }
 
 export const Footer: React.FC<FooterProps> = ({
   onNavigateHome,
+  onNavigateProjects,
   onNavigateCompetences,
 }) => {
+  const { lang } = useLanguage();
+  const t = UI_TEXT[lang];
+  const profile = getLocalizedProfile(lang);
+
   const handleBackToTop = () => {
     const prefersReducedMotion =
       typeof window !== 'undefined' &&
@@ -30,19 +39,18 @@ export const Footer: React.FC<FooterProps> = ({
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
           <div className="inline-flex w-fit items-center justify-center rounded-2xl border border-white/12 bg-white/[0.04] px-3 py-2 backdrop-blur-sm">
             <img
-              src={PROFILE_DATA.geiiLogoUrl}
-              alt="Logo IUT de Toulon — Département GEII"
-              className="h-7 w-auto object-contain opacity-85 brightness-110"
+              src={profile.geiiLogoUrl}
+              alt={t.footer.geiiLogoAlt}
+              className="h-7 w-auto object-contain opacity-90 brightness-110"
               loading="lazy"
             />
           </div>
           <div className="space-y-1">
             <p className="text-xs font-medium tracking-wide text-[#bcb6ad]">
-              © 2026 {PROFILE_DATA.fullName} · BUT 3 GEII Parcours AII (IUT de
-              Toulon) · Alternant Naval Group
+              © 2026 {profile.fullName} · {t.footer.tagline}
             </p>
             <p className="text-[11px] text-[#928b81]">
-              {PROFILE_DATA.alternance.department} · {PROFILE_DATA.alternance.site}
+              {profile.alternance.department} · {profile.alternance.site}
             </p>
           </div>
         </div>
@@ -60,7 +68,17 @@ export const Footer: React.FC<FooterProps> = ({
             }}
             className="transition-colors hover:text-white"
           >
-            Accueil
+            {t.footer.home}
+          </a>
+          <a
+            href="#/projets"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigateProjects();
+            }}
+            className="transition-colors hover:text-white"
+          >
+            {t.footer.projects}
           </a>
           <a
             href="#/competences"
@@ -70,20 +88,20 @@ export const Footer: React.FC<FooterProps> = ({
             }}
             className="transition-colors hover:text-white"
           >
-            Compétences
+            {t.footer.competences}
           </a>
           <a
             href={CONTACT_LINKS.cvUrl}
             download={CONTACT_LINKS.cvDownloadName}
             className="transition-colors hover:text-[#e2c08a]"
           >
-            CV (PDF)
+            {t.footer.cvPdf}
           </a>
           <a
             href={`mailto:${CONTACT_LINKS.email}`}
             className="transition-colors hover:text-white"
           >
-            Email
+            {t.footer.email}
           </a>
           <a
             href={CONTACT_LINKS.linkedinUrl}
@@ -106,7 +124,7 @@ export const Footer: React.FC<FooterProps> = ({
             onClick={handleBackToTop}
             className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/[0.04] px-3 py-1 text-[11px] font-medium text-white transition-colors hover:border-white/35 hover:bg-white hover:text-black"
           >
-            <span>Haut de page</span>
+            <span>{t.footer.backToTop}</span>
             <span aria-hidden="true">↑</span>
           </button>
         </nav>

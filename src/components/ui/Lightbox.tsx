@@ -8,6 +8,8 @@ import {
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
+import { useLanguage } from '../../contexts/LanguageContext';
+import { UI_TEXT } from '../../data/i18n';
 import type { ProjectImage } from '../../types/portfolio';
 
 export interface LightboxProps {
@@ -27,6 +29,8 @@ export const Lightbox: React.FC<LightboxProps> = ({
   initialIndex = 0,
   onClose,
 }) => {
+  const { lang } = useLanguage();
+  const t = UI_TEXT[lang].lightbox;
   const safeTotal = images.length;
   const clampedInitial =
     safeTotal > 0 ? Math.min(Math.max(initialIndex, 0), safeTotal - 1) : 0;
@@ -145,12 +149,13 @@ export const Lightbox: React.FC<LightboxProps> = ({
     <motion.div
       role="dialog"
       aria-modal="true"
-      aria-label={`Visionneuse technique — ${activeImage.caption}`}
+      aria-label={`${t.viewerAria} — ${activeImage.caption}`}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.22 }}
-      className="fixed inset-0 z-[300] flex flex-col justify-between bg-[#070504]/92 p-4 backdrop-blur-2xl sm:p-6"
+      className="keep-dark fixed inset-0 z-[300] flex flex-col justify-between bg-[#070504]/[0.94] p-4 text-white backdrop-blur-2xl sm:p-6"
+      style={{ backgroundColor: 'rgba(7, 5, 4, 0.94)' }}
       onClick={onClose}
     >
       {/* Barre supérieure : compteur + contrôles zoom + fermer */}
@@ -163,7 +168,7 @@ export const Lightbox: React.FC<LightboxProps> = ({
             {formatCounter(currentIndex, safeTotal)}
           </span>
           <span className="hidden text-xs text-[#928b81] sm:inline">
-            Flèches ← → · Échap pour fermer · Double-clic pour zoomer
+            {t.hints}
           </span>
         </div>
 
@@ -172,7 +177,7 @@ export const Lightbox: React.FC<LightboxProps> = ({
             type="button"
             onClick={zoomOut}
             disabled={zoom <= 1}
-            aria-label="Dézoomer"
+            aria-label={t.zoomOut}
             className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/[0.06] text-white transition-colors hover:bg-white hover:text-black disabled:cursor-not-allowed disabled:opacity-35"
           >
             <ZoomOut className="h-4 w-4" />
@@ -181,7 +186,7 @@ export const Lightbox: React.FC<LightboxProps> = ({
           <button
             type="button"
             onClick={resetZoom}
-            aria-label="Réinitialiser le zoom à 1x"
+            aria-label={t.resetZoom}
             className="flex h-10 items-center gap-1.5 rounded-full border border-white/20 bg-white/[0.06] px-3.5 text-xs font-medium text-white transition-colors hover:bg-white hover:text-black"
           >
             <RotateCcw className="h-3.5 w-3.5" />
@@ -192,7 +197,7 @@ export const Lightbox: React.FC<LightboxProps> = ({
             type="button"
             onClick={zoomIn}
             disabled={zoom >= 2}
-            aria-label="Zoomer"
+            aria-label={t.zoomIn}
             className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/[0.06] text-white transition-colors hover:bg-white hover:text-black disabled:cursor-not-allowed disabled:opacity-35"
           >
             <ZoomIn className="h-4 w-4" />
@@ -201,7 +206,7 @@ export const Lightbox: React.FC<LightboxProps> = ({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Fermer la visionneuse"
+            aria-label={t.close}
             className="ml-1 flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-white text-black transition-transform hover:scale-105"
           >
             <X className="h-4 w-4" />
@@ -218,7 +223,7 @@ export const Lightbox: React.FC<LightboxProps> = ({
           <button
             type="button"
             onClick={goPrev}
-            aria-label="Image précédente"
+            aria-label={t.prevImg}
             className="absolute left-1 z-20 flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-[#0e0906]/80 text-white backdrop-blur-md transition-all hover:border-white hover:bg-white hover:text-black sm:left-3"
           >
             <ChevronLeft className="h-5 w-5" />
@@ -257,7 +262,7 @@ export const Lightbox: React.FC<LightboxProps> = ({
           <button
             type="button"
             onClick={goNext}
-            aria-label="Image suivante"
+            aria-label={t.nextImg}
             className="absolute right-1 z-20 flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-[#0e0906]/80 text-white backdrop-blur-md transition-all hover:border-white hover:bg-white hover:text-black sm:right-3"
           >
             <ChevronRight className="h-5 w-5" />
@@ -270,8 +275,8 @@ export const Lightbox: React.FC<LightboxProps> = ({
         className="mx-auto flex w-full max-w-[1320px] flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="glass rounded-2xl px-4 py-3 sm:max-w-3xl">
-          <p className="micro-label mb-1 text-[#e2c08a]">Légende technique</p>
+        <div className="rounded-2xl border border-white/15 bg-white/[0.04] px-4 py-3 backdrop-blur-md sm:max-w-3xl">
+          <p className="micro-label mb-1 text-[#e2c08a]">{t.captionLabel}</p>
           <p className="text-sm text-white/95">{activeImage.caption}</p>
         </div>
 
@@ -287,7 +292,7 @@ export const Lightbox: React.FC<LightboxProps> = ({
                     setCurrentIndex(idx);
                     resetZoom();
                   }}
-                  aria-label={`Afficher la preuve ${idx + 1} : ${img.caption}`}
+                  aria-label={`${t.showProofPrefix} ${idx + 1} : ${img.caption}`}
                   className={`h-12 w-16 shrink-0 overflow-hidden rounded-xl border transition-all ${
                     isCurrent
                       ? 'border-[#e2c08a] ring-2 ring-[#e2c08a]/40'

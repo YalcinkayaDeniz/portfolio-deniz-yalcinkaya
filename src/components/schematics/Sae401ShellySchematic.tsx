@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   ArrowUpRight,
   Cpu,
@@ -7,9 +7,13 @@ import {
   Monitor,
   PlugZap,
 } from 'lucide-react';
+import { useLanguage } from '../../contexts/LanguageContext';
+import { UI_TEXT, getCompetenceDisplayName } from '../../data/i18n';
+import { getLocalizedCompetenceBlocksForAcCodes } from '../../data/localized';
+import type { CompetenceBlock } from '../../types/portfolio';
 
 export interface Sae401ShellySchematicProps {
-  onNavigateAc?: (acCode: string) => void;
+  onNavigateCompetence?: (block: CompetenceBlock) => void;
   className?: string;
 }
 
@@ -54,7 +58,7 @@ const SAE401_NODES: Record<Sae401NodeId, Sae401NodeSpec> = {
     technicalDetails: [
       'Installation non-intrusive de la pince de courant sur le conducteur de phase de l’appareil 1.',
       'Relevé validé sur l’interface web Shelly EM : Puissance 1 = 12.17 W, PF = 0.63.',
-      'Identification physique de la voie pour éviter toute inversion lors de la mise en service (AC24.02).',
+      'Identification physique de la voie pour éviter toute inversion lors de la mise en service (Intégrer · Niv. 1).',
     ],
     x: 68,
     y: 66,
@@ -119,7 +123,7 @@ const SAE401_NODES: Record<Sae401NodeId, Sae401NodeSpec> = {
     telemetry: [
       { label: 'Accès', value: 'http://192.168.7.225' },
       { label: 'Grandeurs', value: 'Puissance 1 & 2 · PF · V' },
-      { label: 'Validation', value: 'Mise en service AC24.02' },
+      { label: 'Validation', value: 'Mise en service · Intégrer' },
     ],
     description:
       "Serveur web HTTP intégré au module Shelly EM permettant de visualiser instantanément depuis un navigateur les mesures de Puissance 1 (12.17 W), Puissance 2 (12.11 W), PF et tension réseau (242.82 V).",
@@ -143,19 +147,108 @@ const SAE401_NODES: Record<Sae401NodeId, Sae401NodeSpec> = {
     telemetry: [
       { label: 'Usage', value: 'Supervision automatisme' },
       { label: 'Clés JSON', value: '"power" · "reactive" · "voltage"' },
-      { label: 'Diagnostic', value: 'Cause racine AC23.04' },
+      { label: 'Diagnostic', value: 'Cause racine · Maintenir' },
     ],
     description:
       "Instrument virtuel (VI) sous NI LabView conçu pour un usage en automatisme : interroge périodiquement le compteur Shelly EM par requête HTTP, extrait les grandeurs JSON et pilote des indicateurs temps réel.",
     technicalDetails: [
       'Requête HTTP vers http://192.168.7.225/emeter/1 et découpage des clés JSON "power", "reactive", "voltage" et "is_valid".',
-      'Analyse de cause racine (AC23.04) sur un dysfonctionnement de réception et d’affichage de l’indicateur « Puissance Emetteur 1 ».',
+      'Analyse de cause racine (Maintenir · Niv. 1) sur un dysfonctionnement de réception et d’affichage de l’indicateur « Puissance Emetteur 1 ».',
       'Calcul et restitution exploitables dans une chaîne d’automatisme et de supervision industrielle.',
     ],
     x: 508,
     y: 356,
     w: 344,
     h: 92,
+  },
+};
+
+const SAE401_NODES_EN: Record<
+  Sae401NodeId,
+  Pick<
+    Sae401NodeSpec,
+    'title' | 'subtitle' | 'telemetry' | 'description' | 'technicalDetails'
+  >
+> = {
+  'device-1': {
+    title: 'Device 1 · Channel 1',
+    subtitle: 'Current clamp 1 (Power 1)',
+    telemetry: [
+      { label: 'Measured value', value: '12.17 W (PF 0.63)' },
+      { label: 'API channel', value: '/emeter/0' },
+      { label: 'Usage', value: 'Arbitrary load #1' },
+    ],
+    description:
+      'First current clamp clipped around any electrical load to measure its active power (Power 1) and power factor.',
+    technicalDetails: [
+      'Non-intrusive installation of the current clamp on the phase conductor of device 1.',
+      'Validated on Shelly EM web UI: Power 1 = 12.17 W, PF = 0.63.',
+      'Physical channel tagging to avoid swapping loads during commissioning (Integrate · Lvl. 1).',
+    ],
+  },
+  'device-2': {
+    title: 'Device 2 · Channel 2',
+    subtitle: 'Current clamp 2 (Power 2)',
+    telemetry: [
+      { label: 'Measured value', value: '12.11 W (PF 0.62)' },
+      { label: 'API channel', value: '/emeter/1' },
+      { label: 'Usage', value: 'Arbitrary load #2' },
+    ],
+    description:
+      'Second current clamp clipped around a second electrical load to monitor its consumption (Power 2) alongside channel 1.',
+    technicalDetails: [
+      'Installation of the second current clamp on device 2 power feed.',
+      'Validated on Shelly EM web UI: Power 2 = 12.11 W, PF = 0.62.',
+      'Channel polled directly via HTTP GET on /emeter/1.',
+    ],
+  },
+  'shelly-em': {
+    title: 'Shelly EM Module',
+    subtitle: '2-channel meter · HTTP/JSON API',
+    telemetry: [
+      { label: 'HTTP endpoint', value: '192.168.7.225/emeter/1' },
+      { label: 'Measured voltage', value: '242.82 V' },
+      { label: 'JSON fields', value: 'power · reactive · voltage · is_valid' },
+    ],
+    description:
+      'Dual-clamp connected energy meter: digitizes active power on both channels, computes power factor and serves live JSON over LAN HTTP.',
+    technicalDetails: [
+      'Local IP network setup (http://192.168.7.225) and verification of both measurement channels.',
+      'Exposes real-time JSON payload containing power, reactive, voltage and is_valid.',
+      'Feeds both the embedded web interface and LabView automation supervision.',
+    ],
+  },
+  'web-http': {
+    title: 'Shelly EM HTTP Web UI',
+    subtitle: 'Direct Power 1 & 2 display',
+    telemetry: [
+      { label: 'Access', value: 'http://192.168.7.225' },
+      { label: 'Metrics', value: 'Power 1 & 2 · PF · V' },
+      { label: 'Validation', value: 'Commissioning · Integrate' },
+    ],
+    description:
+      'Built-in HTTP web server inside the Shelly EM providing immediate browser visualization of Power 1 (12.17 W), Power 2 (12.11 W), PF and line voltage (242.82 V).',
+    technicalDetails: [
+      'Immediate visual check of both current clamps wiring.',
+      'Consistency verification prior to automation integration.',
+      'Serves as ground-truth reference while debugging the LabView VI.',
+    ],
+  },
+  labview: {
+    title: 'LabView Supervision (Automation)',
+    subtitle: 'HTTP GET VI · JSON Parsing · Gauges',
+    telemetry: [
+      { label: 'Purpose', value: 'Automation supervision' },
+      { label: 'JSON keys', value: '"power" · "reactive" · "voltage"' },
+      { label: 'Diagnostics', value: 'Root cause · Maintain' },
+    ],
+    description:
+      'NI LabView Virtual Instrument built for industrial automation: periodically polls the Shelly EM via HTTP, extracts JSON values and updates live indicators.',
+    technicalDetails: [
+      'HTTP request to http://192.168.7.225/emeter/1 and parsing of JSON keys "power", "reactive", "voltage" and "is_valid".',
+      'Root-cause analysis (Maintain · Lvl. 1) on a reception & display freeze of the "Puissance Emetteur 1" indicator.',
+      'Supervision metrics ready for automated control logic.',
+    ],
   },
 };
 
@@ -212,12 +305,27 @@ function getNodeIcon(id: Sae401NodeId): React.ReactNode {
 }
 
 export const Sae401ShellySchematic: React.FC<Sae401ShellySchematicProps> = ({
-  onNavigateAc,
+  onNavigateCompetence,
   className = '',
 }) => {
+  const { lang } = useLanguage();
+  const ts = UI_TEXT[lang].schematics;
+  const t4 = ts.sae401;
+  const tl = UI_TEXT[lang].projectCard;
+
+  const getNode = (id: Sae401NodeId): Sae401NodeSpec => {
+    const base = SAE401_NODES[id];
+    if (lang === 'fr') return base;
+    return { ...base, ...SAE401_NODES_EN[id] };
+  };
+
   const [selectedId, setSelectedId] = useState<Sae401NodeId>('labview');
-  const selectedNode = SAE401_NODES[selectedId];
+  const selectedNode = getNode(selectedId);
   const selectedColors = getFlowAccent(selectedNode.flowType);
+  const linkedCompetences = useMemo(
+    () => getLocalizedCompetenceBlocksForAcCodes(selectedNode.acCodes, lang),
+    [selectedNode.acCodes, lang]
+  );
 
   const handleNodeKeyDown = (
     e: React.KeyboardEvent<SVGGElement>,
@@ -239,30 +347,27 @@ export const Sae401ShellySchematic: React.FC<Sae401ShellySchematicProps> = ({
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e2c08a]/40 bg-[#d57a2a]/15 px-2.5 py-0.5 text-[0.68rem] font-medium uppercase tracking-[0.14em] text-[#e2c08a]">
               <Cpu className="h-3 w-3" aria-hidden="true" />
-              SAÉ 4.01 · Supervision Énergétique
+              {t4.badge}
             </span>
-            <span className="micro-label text-[0.65rem]">
-              Double Pince &amp; Automatisme LabView
-            </span>
+            <span className="micro-label text-[0.65rem]">{t4.subtitle}</span>
           </div>
           <h4 className="font-display text-lg font-medium text-white sm:text-xl">
-            Architecture Mesure Puissance 1 &amp; 2 → Shelly EM → Web HTTP &amp;
-            LabView
+            {t4.title}
           </h4>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 text-[0.7rem] font-medium">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/35 bg-emerald-500/10 px-2.5 py-1 text-emerald-300">
             <span className="h-1.5 w-4 rounded-full bg-emerald-400" />
-            Pinces (Voie 1 &amp; 2)
+            {t4.legendSensors}
           </span>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d57a2a]/40 bg-[#d57a2a]/10 px-2.5 py-1 text-[#f6ad55]">
             <span className="h-1.5 w-4 rounded-full bg-[#d57a2a]" />
-            Shelly EM · Web HTTP
+            {t4.legendGateway}
           </span>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e2c08a]/40 bg-[#e2c08a]/10 px-2.5 py-1 text-[#e2c08a]">
             <span className="h-1.5 w-4 rounded-full bg-[#e2c08a]" />
-            LabView (Automatisme)
+            {t4.legendAuto}
           </span>
         </div>
       </div>
@@ -270,11 +375,11 @@ export const Sae401ShellySchematic: React.FC<Sae401ShellySchematicProps> = ({
       {/* Block selector */}
       <div
         role="tablist"
-        aria-label="Blocs de la chaîne de supervision SAÉ 4.01"
+        aria-label={t4.title}
         className="mb-4 flex flex-wrap gap-2"
       >
         {NODE_ORDER.map((id) => {
-          const node = SAE401_NODES[id];
+          const node = getNode(id);
           const isSelected = id === selectedId;
           const colors = getFlowAccent(node.flowType);
           return (
@@ -302,9 +407,9 @@ export const Sae401ShellySchematic: React.FC<Sae401ShellySchematicProps> = ({
 
       {/* Interactive SVG Blueprint */}
       <p className="mb-2 text-[0.68rem] uppercase tracking-[0.14em] text-[#928b81] sm:hidden">
-        Glisser horizontalement pour explorer le schéma ↔
+        {ts.swipeMobile}
       </p>
-      <div className="relative overflow-x-auto rounded-2xl border border-white/12 bg-[#070504]">
+      <div className="keep-dark relative overflow-x-auto rounded-2xl border border-white/12 bg-[#070504]">
         <svg
           viewBox="0 0 920 476"
           className="block h-auto w-full min-w-[640px] select-none"
@@ -404,7 +509,7 @@ export const Sae401ShellySchematic: React.FC<Sae401ShellySchematicProps> = ({
             fontWeight="600"
             letterSpacing="1.8"
           >
-            ACQUISITION TERRAIN · MESURE DE PUISSANCE SUR 2 APPAREILS QUELCONQUES
+            {t4.band1}
           </text>
 
           <rect
@@ -425,7 +530,7 @@ export const Sae401ShellySchematic: React.FC<Sae401ShellySchematicProps> = ({
             fontWeight="600"
             letterSpacing="1.8"
           >
-            PASSERELLE SHELLY EM &amp; DOUBLE VISUALISATION (SITE HTTP + LABVIEW AUTOMATISME)
+            {t4.band2}
           </text>
 
           {/* Sensor flows: Device 1 & 2 -> Shelly EM */}
@@ -444,7 +549,7 @@ export const Sae401ShellySchematic: React.FC<Sae401ShellySchematicProps> = ({
             fontSize="8.8"
             fontWeight="600"
           >
-            Pince 1 · Puissance 1
+            {t4.clamp1}
           </text>
 
           <path
@@ -462,7 +567,7 @@ export const Sae401ShellySchematic: React.FC<Sae401ShellySchematicProps> = ({
             fontSize="8.8"
             fontWeight="600"
           >
-            Pince 2 · Puissance 2
+            {t4.clamp2}
           </text>
 
           {/* Dual visualization flows: Shelly EM -> Web HTTP & LabView */}
@@ -482,7 +587,7 @@ export const Sae401ShellySchematic: React.FC<Sae401ShellySchematicProps> = ({
             fontSize="8.8"
             fontWeight="600"
           >
-            Interface Web HTTP locale
+            {t4.webHttpFlow}
           </text>
 
           <path
@@ -501,12 +606,12 @@ export const Sae401ShellySchematic: React.FC<Sae401ShellySchematicProps> = ({
             fontSize="8.8"
             fontWeight="600"
           >
-            HTTP GET /emeter/1 · JSON
+            {t4.httpGetFlow}
           </text>
 
           {/* Render Interactive Nodes */}
           {NODE_ORDER.map((id) => {
-            const node = SAE401_NODES[id];
+            const node = getNode(id);
             const isSelected = id === selectedId;
             const colors = getFlowAccent(node.flowType);
 
@@ -657,23 +762,26 @@ export const Sae401ShellySchematic: React.FC<Sae401ShellySchematicProps> = ({
 
           <div className="flex flex-col justify-between gap-2 rounded-xl border border-white/10 bg-white/[0.02] p-3.5 lg:col-span-4">
             <span className="micro-label text-[0.64rem] text-[#e2c08a]">
-              Compétences AC liées
+              {ts.linkedSkills}
             </span>
             <div className="flex flex-wrap gap-1.5">
-              {selectedNode.acCodes.map((acCode) => (
+              {linkedCompetences.map((block) => (
                 <button
-                  key={acCode}
+                  key={block.id}
                   type="button"
-                  onClick={() => onNavigateAc?.(acCode)}
-                  disabled={!onNavigateAc}
+                  onClick={() => onNavigateCompetence?.(block)}
+                  disabled={!onNavigateCompetence}
                   className={`inline-flex items-center gap-1 rounded-full border border-[#e2c08a]/40 bg-[#d57a2a]/12 px-2.5 py-1 text-xs font-medium text-[#e2c08a] transition-colors ${
-                    onNavigateAc
+                    onNavigateCompetence
                       ? 'cursor-pointer hover:border-[#e2c08a] hover:bg-[#e2c08a] hover:text-[#070504]'
                       : 'cursor-default'
                   }`}
                 >
-                  <span>{acCode}</span>
-                  {onNavigateAc && <ArrowUpRight className="h-3 w-3" />}
+                  <span>
+                    {getCompetenceDisplayName(block.competence, lang)} ·{' '}
+                    {tl.levelShort} {block.levelNumber}
+                  </span>
+                  {onNavigateCompetence && <ArrowUpRight className="h-3 w-3" />}
                 </button>
               ))}
             </div>

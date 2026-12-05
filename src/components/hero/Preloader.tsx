@@ -98,7 +98,7 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
       aria-hidden={isFading}
       role="status"
       aria-label="Chargement du portfolio"
-      className={`fixed inset-0 z-[500] flex flex-col items-center justify-center bg-[#070504] px-6 transition-opacity duration-200 ease-out ${
+      className={`fixed inset-0 z-[500] flex flex-col items-center justify-center bg-[var(--bg)] px-6 transition-opacity duration-200 ease-out ${
         isFading ? 'pointer-events-none opacity-0' : 'opacity-100'
       }`}
     >

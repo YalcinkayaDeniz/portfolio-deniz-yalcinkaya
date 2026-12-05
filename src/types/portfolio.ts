@@ -1,9 +1,6 @@
-export type NavRoute =
-  | 'accueil'
-  | 'projets'
-  | 'competences'
-  | 'projets-perso'
-  | 'contact';
+export type NavRoute = 'accueil' | 'projets' | 'competences' | 'contact';
+
+export type CompetenceSectionTab = 'all' | 'blocks' | 'tools';
 
 export type ProjectCategory = 'sae' | 'naval' | 'perso';
 
@@ -91,6 +88,8 @@ export interface ToolTag {
   description: string;
   projectIds: string[];
   acCodes: string[];
+  but3BlockIds?: string[];
+  usageNote?: string;
 }
 
 export interface TimelineItem {

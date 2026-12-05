@@ -8,8 +8,8 @@ import type {
 
 export const CONTACT_LINKS: ContactLinks = {
   email: 'deniz233@outlook.fr',
-  linkedinUrl: 'https://www.linkedin.com/in/deniz-yalcinkaya/',
-  githubUrl: 'https://github.com/deniz-yalcinkaya',
+  linkedinUrl: 'https://www.linkedin.com/in/deniz-yalcinkaya-b23651359',
+  githubUrl: 'https://github.com/YalcinkayaDeniz',
   cvUrl: './docs/CV_YALCINKAYA_Deniz.pdf',
   cvDownloadName: 'CV_YALCINKAYA_Deniz.pdf',
 };
@@ -58,13 +58,13 @@ export const PROFILE_DATA: ProfileData = {
 export const TIMELINE_ITEMS: TimelineItem[] = [
   {
     id: 'bac-sti2d',
-    period: '2024',
-    title: 'Baccalauréat STI2D — Option SIN',
+    period: '2021–2024',
+    title: 'Lycée · Baccalauréat STI2D — Option SIN',
     organization: 'Lycée Paul Langevin',
     location: 'La Seyne-sur-Mer',
     description:
       "Acquisition des bases en Systèmes d'Information et Numérique, prototypage électronique et algorithmique embarquée.",
-    badge: 'Formation initiale',
+    badge: 'Lycée',
   },
   {
     id: 'but1-geii',
@@ -80,8 +80,8 @@ export const TIMELINE_ITEMS: TimelineItem[] = [
     id: 'but2-alternance',
     period: '2025–2026',
     title: 'BUT 2 GEII (AII) & Alternance Naval Group',
-    organization: 'Naval Group · Département 2EA (Base navale de Toulon)',
-    location: 'Toulon',
+    organization: 'IUT de Toulon & Naval Group · Département 2EA',
+    location: 'La Garde & Base navale de Toulon',
     description:
       'MCO bâtiments de surface & sous-marins (FDI, FLF Aconit, CMT Andromède, SNA Rubis) : banc de régulation de température, essais GCF 64 kVA, maintenance préventive/corrective et supervision Shelly EM / LabView.',
     badge: 'Alternance Naval Group',
@@ -89,44 +89,35 @@ export const TIMELINE_ITEMS: TimelineItem[] = [
   {
     id: 'but3-objectif',
     period: '2026–2027',
-    title: 'BUT 3 GEII (AII) — Montée en autonomie Niveau 3 / Niveau 2',
+    title: "Aujourd’hui · BUT 3 GEII (AII) & Alternance Naval Group",
     organization: 'IUT de Toulon & Naval Group Toulon',
     location: 'La Garde & Toulon',
     description:
-      'Validation des compétences terminales (Concevoir & Vérifier Niv. 3, Maintenir & Intégrer Niv. 2) et consolidation de la synergie IoT / énergie / systèmes critiques.',
-    badge: 'En cours',
+      'Consolidation de l’autonomie terrain (Concevoir & Vérifier Niv. 3, Maintenir & Intégrer Niv. 2) — Tuteur entreprise : M. Christophe MEISSONIER · Tutrice IUT : Mme Sylvia LE BEUX.',
+    badge: 'Aujourd’hui',
   },
 ];
 
 export const QUICK_ACCESS_CARDS: QuickAccessCard[] = [
   {
+    id: 'qa-sae',
+    title: 'Projets Univ · SAÉ IUT',
+    subtitle: 'BUT 1 & BUT 2 · De KiCad à LabView',
+    description:
+      '5 projets universitaires documentés : SmartLight, Maquette Domotique, Robot IR & Filtre de Rauch, Ventilateur industriel et Supervision Shelly EM.',
+    route: 'projets',
+    categoryFilter: 'sae',
+    metric: '5 SAÉ Univ',
+  },
+  {
     id: 'qa-naval',
-    title: 'Missions Naval Group',
-    subtitle: 'MCO Défense & Bancs d’essai',
+    title: 'Projets Pro · Naval Group',
+    subtitle: 'Alternance · MCO Défense & Bancs',
     description:
       'Banc de régulation de température FDI, essais Groupe Convertisseur Force sur SNA Rubis, maintenance et diagnostic sur CMT Andromède et FLF Aconit.',
     route: 'projets',
     categoryFilter: 'naval',
-    metric: '3 missions majeures',
-  },
-  {
-    id: 'qa-sae',
-    title: 'SAÉ BUT 1 & BUT 2',
-    subtitle: 'De KiCad à LabView & Shelly EM',
-    description:
-      '5 projets académiques structurés : SmartLight, Maquette Domotique, Robot IR & Filtre de Rauch, Ventilateur industriel et Supervision énergétique.',
-    route: 'projets',
-    categoryFilter: 'sae',
-    metric: '5 SAÉ documentées',
-  },
-  {
-    id: 'qa-competences',
-    title: 'Référentiel BUT GEII',
-    subtitle: '16 fiches AC · Preuves & Axes',
-    description:
-      'Exploration interactive des blocs Concevoir, Vérifier, Maintenir et Intégrer (BUT 1/2 validés + cible BUT 3) reliés aux preuves terrain.',
-    route: 'competences',
-    metric: '16 AC validés',
+    metric: '3 missions Pro',
   },
   {
     id: 'qa-perso',
@@ -134,8 +125,18 @@ export const QUICK_ACCESS_CARDS: QuickAccessCard[] = [
     subtitle: 'ESP32 · Impression 3D · 3 kW',
     description:
       'Centrale photovoltaïque 3 kW en autoconsommation, boîtier de protection solaire, Shelly EM à 2 pinces et afficheur numérique ESP32 imprimé en 3D.',
-    route: 'projets-perso',
-    metric: 'Écosystème 3 kW',
+    route: 'projets',
+    categoryFilter: 'perso',
+    metric: '2 projets Perso',
+  },
+  {
+    id: 'qa-competences',
+    title: 'Compétences & Outils Pro',
+    subtitle: '10 blocs · 16 AC · 11 outils métier',
+    description:
+      'Les 10 blocs de niveaux de compétence reliés aux projets et fiches AC, complétés par la case Outils Pro (KiCad, Fusion 360, Bambu Studio, EcoStruxure…).',
+    route: 'competences',
+    metric: '10 blocs · 11 outils',
   },
 ];
 
@@ -148,6 +149,24 @@ export const TOOL_TAGS: ToolTag[] = [
       'Saisie de schéma, routage multicouche, génération des fichiers Gerber, sécurisation par fusible et intervention sur cartes électroniques.',
     projectIds: ['sae-smartlight', 'sae-ventilateur', 'naval-cmt-andromede'],
     acCodes: ['AC11.01', 'AC11.02', 'AC11.03', 'AC21.02', 'AC23.02'],
+  },
+  {
+    id: 'cao-3d',
+    label: 'Fusion 360',
+    category: 'CAO 3D & Intégration Mécanique',
+    description:
+      'Modélisation CAO 3D maîtrisée sous Fusion 360 : étude d’encombrement et conception des équerres de fixation du banc de régulation de température FDI (Naval Group) ainsi que du boîtier de l’afficheur solaire ESP32.',
+    projectIds: ['naval-fdi-regulation', 'perso-afficheur-esp32'],
+    acCodes: ['AC21.01', 'AC24.01'],
+  },
+  {
+    id: 'bambu-studio',
+    label: 'Bambu Studio (Slicer)',
+    category: 'Fabrication Additive & Impression 3D',
+    description:
+      'Préparation et tranchage (slicing) des pièces CAO pour impression 3D FDM (paramétrage supports, remplissage, profils ABS/PLA) : fabrication des équerres de fixation du banc FDI et du boîtier de l’afficheur ESP32.',
+    projectIds: ['naval-fdi-regulation', 'perso-afficheur-esp32'],
+    acCodes: ['AC21.01', 'AC24.01'],
   },
   {
     id: 'labview',
@@ -186,6 +205,18 @@ export const TOOL_TAGS: ToolTag[] = [
     acCodes: ['AC12.01', 'AC23.03'],
   },
   {
+    id: 'ecostruxure-control-expert',
+    label: 'EcoStruxure Control Expert',
+    category: 'Automatisme Industriel · Schneider Electric',
+    description:
+      'Programmation, configuration et mise en service d’automates programmables industriels Schneider Electric (Modicon, langages CEI 61131-3 : Ladder, ST, FBD, Grafcet), utilisé dans le cadre du projet SAÉ BUT 3.',
+    projectIds: [],
+    acCodes: [],
+    but3BlockIds: ['but3-concevoir-3', 'but3-verifier-3', 'but3-integrer-2'],
+    usageNote:
+      'Utilisé sur le projet SAÉ BUT 3 (fiche projet et preuves BUT 3 à venir dans le portfolio).',
+  },
+  {
     id: 'shelly-em',
     label: 'Shelly EM',
     category: 'Comptage Énergétique & IoT',
@@ -197,15 +228,6 @@ export const TOOL_TAGS: ToolTag[] = [
       'perso-photovoltaique-3kw',
     ],
     acCodes: ['AC23.04', 'AC24.02'],
-  },
-  {
-    id: 'cao-3d',
-    label: 'CAO & Imp. 3D',
-    category: 'Intégration Mécanique',
-    description:
-      'Étude d’encombrement, modélisation CAO et fabrication additive ABS/PLA pour équerres industrielles et boîtiers embarqués.',
-    projectIds: ['naval-fdi-regulation', 'perso-afficheur-esp32'],
-    acCodes: ['AC21.01', 'AC24.01'],
   },
   {
     id: 'sysml',

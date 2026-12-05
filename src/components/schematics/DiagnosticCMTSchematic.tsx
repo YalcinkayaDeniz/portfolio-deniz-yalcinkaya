@@ -7,8 +7,11 @@ import {
   FileSearch,
   ShieldAlert,
 } from 'lucide-react';
+import { useLanguage } from '../../contexts/LanguageContext';
+import { UI_TEXT } from '../../data/i18n';
 
 export interface DiagnosticCMTSchematicProps {
+  showAcCode?: boolean;
   className?: string;
 }
 
@@ -144,10 +147,114 @@ const CMT_NODES: Record<CmtNodeId, CmtNodeSpec> = {
     diagnosticSteps: [
       '1. Observer le symptôme initial (alarme visuelle fixe ou clignotante au pupitre).',
       '2. Remonter la chaîne à rebours : Alarme visuelle → Relais → Automate → Gyromètre.',
-      '3. Documenter la cause exacte et le cheminement de folios pour le rapport AC23.03.',
+      '3. Documenter la cause exacte et le cheminement de folios pour le rapport de diagnostic.',
     ],
     x: 645,
     y: 238,
+  },
+};
+
+const CMT_NODES_EN: Record<
+  CmtNodeId,
+  Pick<
+    CmtNodeSpec,
+    | 'label'
+    | 'sublabel'
+    | 'branch'
+    | 'nominalState'
+    | 'faultState'
+    | 'role'
+    | 'folioChecks'
+    | 'diagnosticSteps'
+  >
+> = {
+  gyrometre: {
+    label: 'Gyrometer',
+    sublabel: 'Angular rate sensor',
+    branch: 'Main branch' as CmtNodeSpec['branch'],
+    nominalState: 'Nominal roll signal',
+    faultState: 'Signal anomaly / drift',
+    role: 'Measures roll motion of CMT Andromède and transmits angular velocity feedback to the PLC acquisition stage.',
+    folioChecks: [
+      'Sensor folio: verify symmetric power supply and cable shielding.',
+      'Measure angular output voltage at test point before PLC input.',
+      'Trace folio cross-references from sensor terminal block to acquisition card.',
+    ],
+    diagnosticSteps: [
+      '1. Measure reference voltage and resting signal on oscilloscope / multimeter.',
+      '2. Check line continuity and zero-offset drift on the input loop.',
+      '3. Isolate sensor fault vs wiring fault toward the PLC.',
+    ],
+  },
+  automate: {
+    label: 'PLC',
+    sublabel: 'Control & Safety',
+    branch: 'Main branch' as CmtNodeSpec['branch'],
+    nominalState: 'Control loop OK',
+    faultState: 'Fault detected · Lockout',
+    role: 'Compares stabilization setpoint against gyrometer feedback, drives the stabilizer in nominal mode, and triggers safety lockout on fault.',
+    folioChecks: [
+      'PLC I/O folio: check input LED states and internal fault bit.',
+      'Follow folio cross-references from safety logic to relay coil output.',
+      'Verify consistency between stabilization inhibit and alarm output.',
+    ],
+    diagnosticSteps: [
+      '1. Identify the logic condition that switched the PLC into safe lockout.',
+      '2. Check the digital output feeding the alarm relay and run enable.',
+      '3. Confirm functional continuity between upstream detection and downstream lock.',
+    ],
+  },
+  stabilisation: {
+    label: 'Stabilizer',
+    sublabel: 'Stabilizing actuator',
+    branch: 'Main branch' as CmtNodeSpec['branch'],
+    nominalState: 'Control active',
+    faultState: 'Safe lockout',
+    role: 'Drives fin/hydraulic cylinder positioning to counteract ship roll at sea.',
+    folioChecks: [
+      'Power & control folio: verify run enable and limit switches.',
+      'Confirm no mechanical or hydraulic blockage on the actuator loop.',
+    ],
+    diagnosticSteps: [
+      '1. Confirm the lockout stems from an upstream PLC inhibit.',
+      '2. Check power stage and position sensors once alarm clears.',
+      '3. Perform a controlled test stroke after fault acknowledgment.',
+    ],
+  },
+  relais: {
+    label: 'Relay',
+    sublabel: 'Isolation / Alarm interface',
+    branch: 'Alarm branch' as CmtNodeSpec['branch'],
+    nominalState: 'Contact open',
+    faultState: 'Coil energized · Closed',
+    role: 'Provides galvanic isolation between the PLC signaling output and the visual alarm indicator circuit.',
+    folioChecks: [
+      'Relay folio: locate coil ID and associated NO/NC contacts.',
+      'Measure coil voltage and verify contact switching.',
+      'Check folio link to the bridge signaling panel.',
+    ],
+    diagnosticSteps: [
+      '1. Measure control voltage across relay coil (A1/A2).',
+      '2. Verify dry contact state feeding the indicator lamp.',
+      '3. Rule out contact welding or open wire between relay and lamp.',
+    ],
+  },
+  alarme: {
+    label: 'Visual Alarm',
+    sublabel: 'Console lockout lamp',
+    branch: 'Alarm branch' as CmtNodeSpec['branch'],
+    nominalState: 'Lamp off',
+    faultState: 'Visual alarm lit',
+    role: 'Alerts crew and maintainers immediately when the stabilizer enters a safety lockout state.',
+    folioChecks: [
+      'Console folio: inspect lamp power supply, dedicated fuse and return ground.',
+      'Correlate lamp illumination with actual signaling relay state.',
+    ],
+    diagnosticSteps: [
+      '1. Observe initial symptom (steady or flashing alarm lamp on console).',
+      '2. Trace backwards: Visual Alarm → Relay → PLC → Gyrometer.',
+      '3. Document exact root cause and folio path in the maintenance report.',
+    ],
   },
 };
 
@@ -160,12 +267,23 @@ const NODE_ORDER: CmtNodeId[] = [
 ];
 
 export const DiagnosticCMTSchematic: React.FC<DiagnosticCMTSchematicProps> = ({
+  showAcCode = true,
   className = '',
 }) => {
+  const { lang } = useLanguage();
+  const ts = UI_TEXT[lang].schematics;
+  const tc = ts.cmt;
+
   const [selectedNodeId, setSelectedNodeId] = useState<CmtNodeId>('automate');
   const [isFaultMode, setIsFaultMode] = useState<boolean>(true);
 
-  const selectedNode = CMT_NODES[selectedNodeId];
+  const getNode = (id: CmtNodeId): CmtNodeSpec => {
+    const base = CMT_NODES[id];
+    if (lang === 'fr') return base;
+    return { ...base, ...CMT_NODES_EN[id] };
+  };
+
+  const selectedNode = getNode(selectedNodeId);
 
   const handleNodeKeyDown = (
     e: React.KeyboardEvent<SVGGElement>,
@@ -186,14 +304,12 @@ export const DiagnosticCMTSchematic: React.FC<DiagnosticCMTSchematicProps> = ({
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center rounded-full border border-[#d57a2a]/40 bg-[#d57a2a]/15 px-2.5 py-0.5 text-[0.68rem] font-medium uppercase tracking-[0.14em] text-[#e2c08a]">
-              AC23.03 · CMT Andromède
+              {showAcCode ? tc.badgeAc : tc.badgeSkill}
             </span>
-            <span className="micro-label text-[0.65rem]">
-              Chaîne de stabilisation &amp; alarme
-            </span>
+            <span className="micro-label text-[0.65rem]">{tc.subtitle}</span>
           </div>
           <h4 className="font-display text-lg font-medium text-white sm:text-xl">
-            Diagnostic pas-à-pas sur schémas électroniques
+            {tc.title}
           </h4>
         </div>
 
@@ -210,12 +326,12 @@ export const DiagnosticCMTSchematic: React.FC<DiagnosticCMTSchematicProps> = ({
           {isFaultMode ? (
             <>
               <AlertTriangle className="h-4 w-4 text-[#fb7185]" />
-              <span>Défaut simulé · Passer en mode nominal</span>
+              <span>{tc.faultBtnActive}</span>
             </>
           ) : (
             <>
               <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-              <span>Mode nominal · Simuler le défaut</span>
+              <span>{tc.faultBtnNominal}</span>
             </>
           )}
         </button>
@@ -224,11 +340,11 @@ export const DiagnosticCMTSchematic: React.FC<DiagnosticCMTSchematicProps> = ({
       {/* Quick accessible node selector pills */}
       <div
         role="tablist"
-        aria-label="Sélection des blocs de la chaîne CMT Andromède"
+        aria-label={tc.title}
         className="mb-4 flex flex-wrap gap-2"
       >
         {NODE_ORDER.map((id) => {
-          const node = CMT_NODES[id];
+          const node = getNode(id);
           const isSelected = id === selectedNodeId;
           const isFaultHighlighted = isFaultMode && node.inFaultChain;
           return (
@@ -261,9 +377,9 @@ export const DiagnosticCMTSchematic: React.FC<DiagnosticCMTSchematicProps> = ({
 
       {/* Interactive Technical SVG Schematic */}
       <p className="mb-2 text-[0.68rem] uppercase tracking-[0.14em] text-[#928b81] sm:hidden">
-        Glisser horizontalement pour explorer le schéma ↔
+        {ts.swipeMobile}
       </p>
-      <div className="relative overflow-x-auto rounded-2xl border border-white/12 bg-[#070504]">
+      <div className="keep-dark relative overflow-x-auto rounded-2xl border border-white/12 bg-[#070504]">
         <svg
           viewBox="0 0 920 356"
           className="block h-auto w-full min-w-[620px] select-none"
@@ -359,7 +475,7 @@ export const DiagnosticCMTSchematic: React.FC<DiagnosticCMTSchematicProps> = ({
             fontWeight="600"
             letterSpacing="2"
           >
-            BRANCHE PRINCIPALE · ASSERVISSEMENT STABILISATION
+            {tc.branchMain}
           </text>
           <text
             x="28"
@@ -369,7 +485,7 @@ export const DiagnosticCMTSchematic: React.FC<DiagnosticCMTSchematicProps> = ({
             fontWeight="600"
             letterSpacing="2"
           >
-            BRANCHE ALARME · SIGNALISATION &amp; SÉCURITÉ
+            {tc.branchAlarm}
           </text>
 
           {/* Connection 1: Gyromètre -> Automate */}
@@ -393,7 +509,7 @@ export const DiagnosticCMTSchematic: React.FC<DiagnosticCMTSchematicProps> = ({
             fontSize="9.5"
             fontWeight="600"
           >
-            {isFaultMode ? 'DÉRIVE' : 'ω(t)'}
+            {isFaultMode ? tc.drift : 'ω(t)'}
           </text>
 
           {/* Connection 2: Automate -> Stabilisation */}
@@ -428,7 +544,7 @@ export const DiagnosticCMTSchematic: React.FC<DiagnosticCMTSchematicProps> = ({
             fontSize="8.5"
             fontWeight="600"
           >
-            {isFaultMode ? 'INHIBÉ' : 'COMMANDE'}
+            {isFaultMode ? tc.inhibited : tc.command}
           </text>
 
           {/* Connection 3: Automate -> Relais (vertical tap) */}
@@ -451,7 +567,7 @@ export const DiagnosticCMTSchematic: React.FC<DiagnosticCMTSchematicProps> = ({
             fontSize="9.5"
             fontWeight="600"
           >
-            {isFaultMode ? 'SORTIE DÉFAUT ON' : 'VEILLE'}
+            {isFaultMode ? tc.faultOutOn : tc.standby}
           </text>
 
           {/* Connection 4: Relais -> Alarme visuelle */}
@@ -475,12 +591,12 @@ export const DiagnosticCMTSchematic: React.FC<DiagnosticCMTSchematicProps> = ({
             fontSize="9.5"
             fontWeight="600"
           >
-            {isFaultMode ? '24V ALARME' : 'OUVERT'}
+            {isFaultMode ? tc.alarm24v : tc.openContact}
           </text>
 
           {/* Render Interactive Nodes */}
           {NODE_ORDER.map((id) => {
-            const node = CMT_NODES[id];
+            const node = getNode(id);
             const isSelected = selectedNodeId === id;
             const isFaultNode = isFaultMode && node.inFaultChain;
             const isInhibitedNode = isFaultMode && id === 'stabilisation';
@@ -633,7 +749,7 @@ export const DiagnosticCMTSchematic: React.FC<DiagnosticCMTSchematicProps> = ({
         </div>
 
         <p className="mb-4 text-sm leading-relaxed text-[#bcb6ad]">
-          <strong className="font-medium text-white">Rôle système :</strong>{' '}
+          <strong className="font-medium text-white">{tc.systemRole}</strong>{' '}
           {selectedNode.role}
         </p>
 
@@ -641,7 +757,7 @@ export const DiagnosticCMTSchematic: React.FC<DiagnosticCMTSchematicProps> = ({
           <div className="rounded-xl border border-white/10 bg-white/[0.025] p-3.5">
             <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#e2c08a]">
               <FileSearch className="h-3.5 w-3.5" />
-              <span>Vérifications sur folios électroniques</span>
+              <span>{tc.folioChecksTitle}</span>
             </div>
             <ul className="space-y-1.5 text-xs leading-relaxed text-[#bcb6ad] sm:text-[0.82rem]">
               {selectedNode.folioChecks.map((check) => (
@@ -656,7 +772,9 @@ export const DiagnosticCMTSchematic: React.FC<DiagnosticCMTSchematicProps> = ({
           <div className="rounded-xl border border-white/10 bg-white/[0.025] p-3.5">
             <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#e2c08a]">
               <Activity className="h-3.5 w-3.5" />
-              <span>Diagnostic pas-à-pas (AC23.03)</span>
+              <span>
+                {showAcCode ? tc.stepsTitleAc : tc.stepsTitleSkill}
+              </span>
             </div>
             <ul className="space-y-1.5 text-xs leading-relaxed text-[#bcb6ad] sm:text-[0.82rem]">
               {selectedNode.diagnosticSteps.map((step) => (
