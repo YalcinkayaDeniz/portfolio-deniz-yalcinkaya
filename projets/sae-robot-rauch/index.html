@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Robot Détecteur d'Obstacle &amp; Filtre de Rauch — YALCINKAYA Deniz</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script type="module" crossorigin src="/portfolio-deniz-yalcinkaya/assets/index-DRhaZQQ6.js"></script>
+    <link rel="modulepreload" crossorigin href="/portfolio-deniz-yalcinkaya/assets/vendor-motion-CTw5KgYI.js">
+    <link rel="modulepreload" crossorigin href="/portfolio-deniz-yalcinkaya/assets/vendor-react-Dxa_e6iG.js">
+    <link rel="modulepreload" crossorigin href="/portfolio-deniz-yalcinkaya/assets/vendor-icons-DP4e_Jk-.js">
+    <link rel="modulepreload" crossorigin href="/portfolio-deniz-yalcinkaya/assets/vendor-three-BcarDkDX.js">
+    <link rel="stylesheet" crossorigin href="/portfolio-deniz-yalcinkaya/assets/index-nynLNY-6.css">
+      <meta name="description" content="Conception en équipe d'un robot détecteur d'obstacles sous Arduino et étude fréquentielle d'un filtre passe-bande actif à structure de Rauch (identification et analyse d'écarts théorique/pratique)." />
+    <link rel="canonical" href="https://yalcinkayadeniz.github.io/portfolio-deniz-yalcinkaya/projets/sae-robot-rauch/" />
+    <meta property="og:title" content="Robot Détecteur d'Obstacle &amp; Filtre de Rauch — YALCINKAYA Deniz" />
+    <meta property="og:description" content="Conception en équipe d'un robot détecteur d'obstacles sous Arduino et étude fréquentielle d'un filtre passe-bande actif à structure de Rauch (identification et analyse d'écarts théorique/pratique)." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://yalcinkayadeniz.github.io/portfolio-deniz-yalcinkaya/projets/sae-robot-rauch/" />
+  </head>
+  <body>
+    <div id="root">
+<div class="ssg-fallback" style="min-height:100vh;background:#070504;color:#f5f2ed;font-family:Inter,system-ui,sans-serif;padding:32px 20px;max-width:1120px;margin:0 auto;line-height:1.65;">
+  <header style="border-bottom:1px solid rgba(255,255,255,0.14);padding-bottom:18px;margin-bottom:28px;">
+    <p style="font-size:12px;letter-spacing:0.16em;text-transform:uppercase;color:#e2c08a;margin:0 0 8px 0;">
+      YALCINKAYA Deniz · BUT 3 Génie Électrique et Informatique Industrielle (GEII) · Naval Group — Site de Toulon (Base navale de Toulon)
+    </p>
+    <nav aria-label="Navigation principale" style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;">
+      <a href="/portfolio-deniz-yalcinkaya/" style="color:#ffffff;text-decoration:none;border:1px solid rgba(255,255,255,0.2);border-radius:999px;padding:6px 14px;font-size:14px;">Accueil</a>
+      <a href="/portfolio-deniz-yalcinkaya/projets/" style="color:#ffffff;text-decoration:none;border:1px solid rgba(255,255,255,0.2);border-radius:999px;padding:6px 14px;font-size:14px;">Projets &amp; Alternance</a>
+      <a href="/portfolio-deniz-yalcinkaya/competences/" style="color:#ffffff;text-decoration:none;border:1px solid rgba(255,255,255,0.2);border-radius:999px;padding:6px 14px;font-size:14px;">Compétences</a>
+      <a href="/portfolio-deniz-yalcinkaya/contact/" style="color:#ffffff;text-decoration:none;border:1px solid rgba(255,255,255,0.2);border-radius:999px;padding:6px 14px;font-size:14px;">Contact / CV</a>
+      <a href="/portfolio-deniz-yalcinkaya/docs/CV_YALCINKAYA_Deniz.pdf" style="color:#070504;background:#e2c08a;text-decoration:none;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600;">CV (PDF)</a>
+    </nav>
+  </header>
+  <main>
+    
+      <p><a href="/portfolio-deniz-yalcinkaya/projets/" style="color:#e2c08a;">← Retour aux Projets &amp; Alternance</a> · 03 / 10</p>
+      <h1>Robot Détecteur d'Obstacle &amp; Filtre de Rauch</h1>
+      <p><strong>SAÉ 2.01 · BUT 1 GEII</strong> · 2025 · SAÉ 2.01 · Embarqué &amp; Analogique</p>
+      <p>Conception en équipe d'un robot détecteur d'obstacles sous Arduino et étude fréquentielle d'un filtre passe-bande actif à structure de Rauch (identification et analyse d'écarts théorique/pratique).</p>
+
+      <h2>01 · Contexte &amp; Enjeux</h2>
+      <p>SAÉ de synthèse de fin de 1re année (69 h) combinant électronique analogique (filtrage actif) et informatique embarquée (pilotage de robot autonome et débogage matériel/logiciel).</p>
+
+      <h2>02 · Réalisation &amp; Architecture</h2>
+      <ul>
+        <li>Développement du code embarqué Arduino et détection d’une anomalie de retour de signal sur le capteur infrarouge d’obstacle.</li>
+        <li>Dimensionnement d’un filtre passe-bande structure de Rauch et tracé comparatif des diagrammes de Bode théoriques vs mesurés.</li>
+        <li>Rédaction de l’analyse des écarts (tolérances composants, décalage en fréquence et atténuation réelle).</li>
+      </ul>
+      <p><strong>Outils :</strong> ESP32 / Arduino, C / C++, LCR / Analyseur de puissance</p>
+
+      <h2>03 · Preuves &amp; Mesures</h2>
+      <ul>
+        <li>Code Arduino commenté et diagnostic de la chaîne capteur IR</li>
+        <li>Courbes de réponse fréquentielle (Bode) du filtre passe-bande de Rauch</li>
+      </ul>
+      <p><strong>Indicateurs :</strong> Volume horaire : 69 h · Plateforme : Arduino C/C++ · Analogique : Filtre Rauch (Bode)</p>
+      <ul><li>Programme Arduino et diagnostic du retour capteur IR (Vérifier · Niv. 1) (<a href="/portfolio-deniz-yalcinkaya/images/preuves/robot-ir-code-arduino.png" style="color:#e2c08a;">image</a>)</li><li>Comparaison théorique vs mesures pratiques — Filtre de Rauch (Vérifier · Niv. 1) (<a href="/portfolio-deniz-yalcinkaya/images/preuves/filtre-rauch-bode.png" style="color:#e2c08a;">image</a>)</li></ul>
+
+      <h2>04 · Compétences mobilisées (Fiches AC)</h2>
+      <ul>
+        <li><a href="/portfolio-deniz-yalcinkaya/competences/AC12.02/" style="color:#e2c08a;">AC12.02 — Identifier un dysfonctionnement</a> (40 %)</li>
+        <li><a href="/portfolio-deniz-yalcinkaya/competences/AC12.03/" style="color:#e2c08a;">AC12.03 — Décrire un dysfonctionnement</a> (30 %)</li>
+      </ul>
+    
+  </main>
+  <footer style="border-top:1px solid rgba(255,255,255,0.14);margin-top:42px;padding-top:18px;font-size:13px;color:#bcb6ad;">
+    <p>© 2026 YALCINKAYA Deniz · BUT 3 Génie Électrique et Informatique Industrielle (GEII) — Parcours Automatisme et Informatique Industrielle (AII) (IUT de Toulon (Campus de La Garde, 2024–2027)) · Département 2EA (Production Électricité, Électronique et Automatisme)</p>
+    <p>Contact : <a href="mailto:deniz233@outlook.fr" style="color:#e2c08a;">deniz233@outlook.fr</a> · <a href="https://www.linkedin.com/in/deniz-yalcinkaya-b23651359" style="color:#e2c08a;">LinkedIn</a> · <a href="https://github.com/YalcinkayaDeniz" style="color:#e2c08a;">GitHub</a></p>
+  </footer>
+</div>
+    </div>
+  </body>
+</html>

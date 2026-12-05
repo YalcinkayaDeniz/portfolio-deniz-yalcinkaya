@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Supervision Énergétique Shelly EM &amp; LabView — YALCINKAYA Deniz</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script type="module" crossorigin src="/portfolio-deniz-yalcinkaya/assets/index-DRhaZQQ6.js"></script>
+    <link rel="modulepreload" crossorigin href="/portfolio-deniz-yalcinkaya/assets/vendor-motion-CTw5KgYI.js">
+    <link rel="modulepreload" crossorigin href="/portfolio-deniz-yalcinkaya/assets/vendor-react-Dxa_e6iG.js">
+    <link rel="modulepreload" crossorigin href="/portfolio-deniz-yalcinkaya/assets/vendor-icons-DP4e_Jk-.js">
+    <link rel="modulepreload" crossorigin href="/portfolio-deniz-yalcinkaya/assets/vendor-three-BcarDkDX.js">
+    <link rel="stylesheet" crossorigin href="/portfolio-deniz-yalcinkaya/assets/index-nynLNY-6.css">
+      <meta name="description" content="Mise en service d'un compteur d'énergie connecté Shelly EM (2 pinces ampèremétriques) pour superviser la puissance de deux appareils quelconques (Puissance 1 et Puissance 2), avec double visualisation sur l'interface web HTTP du Shelly EM et sous LabView pour un usage en automatisme." />
+    <link rel="canonical" href="https://yalcinkayadeniz.github.io/portfolio-deniz-yalcinkaya/projets/sae-shelly-em/" />
+    <meta property="og:title" content="Supervision Énergétique Shelly EM &amp; LabView — YALCINKAYA Deniz" />
+    <meta property="og:description" content="Mise en service d'un compteur d'énergie connecté Shelly EM (2 pinces ampèremétriques) pour superviser la puissance de deux appareils quelconques (Puissance 1 et Puissance 2), avec double visualisation sur l'interface web HTTP du Shelly EM et sous LabView pour un usage en automatisme." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://yalcinkayadeniz.github.io/portfolio-deniz-yalcinkaya/projets/sae-shelly-em/" />
+  </head>
+  <body>
+    <div id="root">
+<div class="ssg-fallback" style="min-height:100vh;background:#070504;color:#f5f2ed;font-family:Inter,system-ui,sans-serif;padding:32px 20px;max-width:1120px;margin:0 auto;line-height:1.65;">
+  <header style="border-bottom:1px solid rgba(255,255,255,0.14);padding-bottom:18px;margin-bottom:28px;">
+    <p style="font-size:12px;letter-spacing:0.16em;text-transform:uppercase;color:#e2c08a;margin:0 0 8px 0;">
+      YALCINKAYA Deniz · BUT 3 Génie Électrique et Informatique Industrielle (GEII) · Naval Group — Site de Toulon (Base navale de Toulon)
+    </p>
+    <nav aria-label="Navigation principale" style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;">
+      <a href="/portfolio-deniz-yalcinkaya/" style="color:#ffffff;text-decoration:none;border:1px solid rgba(255,255,255,0.2);border-radius:999px;padding:6px 14px;font-size:14px;">Accueil</a>
+      <a href="/portfolio-deniz-yalcinkaya/projets/" style="color:#ffffff;text-decoration:none;border:1px solid rgba(255,255,255,0.2);border-radius:999px;padding:6px 14px;font-size:14px;">Projets &amp; Alternance</a>
+      <a href="/portfolio-deniz-yalcinkaya/competences/" style="color:#ffffff;text-decoration:none;border:1px solid rgba(255,255,255,0.2);border-radius:999px;padding:6px 14px;font-size:14px;">Compétences</a>
+      <a href="/portfolio-deniz-yalcinkaya/contact/" style="color:#ffffff;text-decoration:none;border:1px solid rgba(255,255,255,0.2);border-radius:999px;padding:6px 14px;font-size:14px;">Contact / CV</a>
+      <a href="/portfolio-deniz-yalcinkaya/docs/CV_YALCINKAYA_Deniz.pdf" style="color:#070504;background:#e2c08a;text-decoration:none;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600;">CV (PDF)</a>
+    </nav>
+  </header>
+  <main>
+    
+      <p><a href="/portfolio-deniz-yalcinkaya/projets/" style="color:#e2c08a;">← Retour aux Projets &amp; Alternance</a> · 05 / 10</p>
+      <h1>Supervision Énergétique Shelly EM &amp; LabView</h1>
+      <p><strong>SAÉ 4.01 · BUT 2 GEII</strong> · 2026 · SAÉ 4.01 · Automatisme &amp; Supervision</p>
+      <p>Mise en service d'un compteur d'énergie connecté Shelly EM (2 pinces ampèremétriques) pour superviser la puissance de deux appareils quelconques (Puissance 1 et Puissance 2), avec double visualisation sur l'interface web HTTP du Shelly EM et sous LabView pour un usage en automatisme.</p>
+
+      <h2>01 · Contexte &amp; Enjeux</h2>
+      <p>Projet universitaire en BUT 2 GEII : mesurer simultanément la puissance active de deux équipements quelconques grâce aux 2 pinces ampèremétriques du Shelly EM, visualiser ces grandeurs sur son serveur web HTTP embarqué et les exploiter dans un programme LabView dédié à l'automatisme.</p>
+
+      <h2>02 · Réalisation &amp; Architecture</h2>
+      <ul>
+        <li>Raccordement sécurisé des deux pinces ampèremétriques sur deux appareils distincts et configuration réseau Wi-Fi du Shelly EM (http://192.168.7.225).</li>
+        <li>Validation des relevés Puissance 1 (12.17 W, PF 0.63), Puissance 2 (12.11 W, PF 0.62) et tension (242.82 V) directement sur le site HTTP du Shelly EM.</li>
+        <li>Analyse de cause racine (Maintenir · Niv. 1) sur le VI LabView d’acquisition HTTP/JSON (&quot;power&quot;, &quot;reactive&quot;, &quot;voltage&quot;, &quot;is_valid&quot;) afin de rétablir l’affichage temps réel pour la supervision en automatisme.</li>
+      </ul>
+      <p><strong>Outils :</strong> LabView, Shelly EM</p>
+
+      <h2>03 · Preuves &amp; Mesures</h2>
+      <ul>
+        <li>Visualisation sur le site web HTTP Shelly EM (Puissance 1 &amp; Puissance 2, PF, tension)</li>
+        <li>Diagramme VI LabView exploitant la trame HTTP/JSON pour un usage en automatisme</li>
+        <li>Identification et résolution de la cause racine du blocage d’affichage numérique</li>
+      </ul>
+      <p><strong>Indicateurs :</strong> Mesure : Puissance 1 &amp; 2 (2 pinces) · Protocole : HTTP / JSON (242.82 V) · Visualisation : LabView + Site HTTP</p>
+      <ul><li>Site HTTP du Shelly EM : visualisation en temps réel de Puissance 1 (12.17 W), Puissance 2 (12.11 W) et tension (Intégrer · Niv. 1) (<a href="/portfolio-deniz-yalcinkaya/images/preuves/sae401-shelly-em-ui.png" style="color:#e2c08a;">image</a>)</li><li>Programme LabView pour usage en automatisme (requête HTTP &amp; indicateur « Puissance Emetteur 1 ») — Maintenir · Niv. 1 (<a href="/portfolio-deniz-yalcinkaya/images/preuves/sae401-labview-vi-http.png" style="color:#e2c08a;">image</a>)</li></ul>
+
+      <h2>04 · Compétences mobilisées (Fiches AC)</h2>
+      <ul>
+        <li><a href="/portfolio-deniz-yalcinkaya/competences/AC23.04/" style="color:#e2c08a;">AC23.04 — Identifier la cause racine du dysfonctionnement</a> (80 %)</li>
+        <li><a href="/portfolio-deniz-yalcinkaya/competences/AC24.02/" style="color:#e2c08a;">AC24.02 — Exécuter la mise en service d’un système en respectant la procédure</a> (80 %)</li>
+      </ul>
+    
+  </main>
+  <footer style="border-top:1px solid rgba(255,255,255,0.14);margin-top:42px;padding-top:18px;font-size:13px;color:#bcb6ad;">
+    <p>© 2026 YALCINKAYA Deniz · BUT 3 Génie Électrique et Informatique Industrielle (GEII) — Parcours Automatisme et Informatique Industrielle (AII) (IUT de Toulon (Campus de La Garde, 2024–2027)) · Département 2EA (Production Électricité, Électronique et Automatisme)</p>
+    <p>Contact : <a href="mailto:deniz233@outlook.fr" style="color:#e2c08a;">deniz233@outlook.fr</a> · <a href="https://www.linkedin.com/in/deniz-yalcinkaya-b23651359" style="color:#e2c08a;">LinkedIn</a> · <a href="https://github.com/YalcinkayaDeniz" style="color:#e2c08a;">GitHub</a></p>
+  </footer>
+</div>
+    </div>
+  </body>
+</html>

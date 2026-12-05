@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Afficheur numérique solaire intelligent — YALCINKAYA Deniz</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script type="module" crossorigin src="/portfolio-deniz-yalcinkaya/assets/index-DRhaZQQ6.js"></script>
+    <link rel="modulepreload" crossorigin href="/portfolio-deniz-yalcinkaya/assets/vendor-motion-CTw5KgYI.js">
+    <link rel="modulepreload" crossorigin href="/portfolio-deniz-yalcinkaya/assets/vendor-react-Dxa_e6iG.js">
+    <link rel="modulepreload" crossorigin href="/portfolio-deniz-yalcinkaya/assets/vendor-icons-DP4e_Jk-.js">
+    <link rel="modulepreload" crossorigin href="/portfolio-deniz-yalcinkaya/assets/vendor-three-BcarDkDX.js">
+    <link rel="stylesheet" crossorigin href="/portfolio-deniz-yalcinkaya/assets/index-nynLNY-6.css">
+      <meta name="description" content="Conception et fabrication d'un afficheur numérique solaire sous ESP32 (boîtier imprimé en 3D branché sur le secteur dans le salon) connecté en Wi-Fi au réseau local de la maison pour récupérer par requêtes HTTP les mesures envoyées par le Shelly EM (2 pinces ampèremétriques), avec écran I2C et 3 LEDs indicatrices." />
+    <link rel="canonical" href="https://yalcinkayadeniz.github.io/portfolio-deniz-yalcinkaya/projets/perso-afficheur-esp32/" />
+    <meta property="og:title" content="Afficheur numérique solaire intelligent — YALCINKAYA Deniz" />
+    <meta property="og:description" content="Conception et fabrication d'un afficheur numérique solaire sous ESP32 (boîtier imprimé en 3D branché sur le secteur dans le salon) connecté en Wi-Fi au réseau local de la maison pour récupérer par requêtes HTTP les mesures envoyées par le Shelly EM (2 pinces ampèremétriques), avec écran I2C et 3 LEDs indicatrices." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://yalcinkayadeniz.github.io/portfolio-deniz-yalcinkaya/projets/perso-afficheur-esp32/" />
+  </head>
+  <body>
+    <div id="root">
+<div class="ssg-fallback" style="min-height:100vh;background:#070504;color:#f5f2ed;font-family:Inter,system-ui,sans-serif;padding:32px 20px;max-width:1120px;margin:0 auto;line-height:1.65;">
+  <header style="border-bottom:1px solid rgba(255,255,255,0.14);padding-bottom:18px;margin-bottom:28px;">
+    <p style="font-size:12px;letter-spacing:0.16em;text-transform:uppercase;color:#e2c08a;margin:0 0 8px 0;">
+      YALCINKAYA Deniz · BUT 3 Génie Électrique et Informatique Industrielle (GEII) · Naval Group — Site de Toulon (Base navale de Toulon)
+    </p>
+    <nav aria-label="Navigation principale" style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;">
+      <a href="/portfolio-deniz-yalcinkaya/" style="color:#ffffff;text-decoration:none;border:1px solid rgba(255,255,255,0.2);border-radius:999px;padding:6px 14px;font-size:14px;">Accueil</a>
+      <a href="/portfolio-deniz-yalcinkaya/projets/" style="color:#ffffff;text-decoration:none;border:1px solid rgba(255,255,255,0.2);border-radius:999px;padding:6px 14px;font-size:14px;">Projets &amp; Alternance</a>
+      <a href="/portfolio-deniz-yalcinkaya/competences/" style="color:#ffffff;text-decoration:none;border:1px solid rgba(255,255,255,0.2);border-radius:999px;padding:6px 14px;font-size:14px;">Compétences</a>
+      <a href="/portfolio-deniz-yalcinkaya/contact/" style="color:#ffffff;text-decoration:none;border:1px solid rgba(255,255,255,0.2);border-radius:999px;padding:6px 14px;font-size:14px;">Contact / CV</a>
+      <a href="/portfolio-deniz-yalcinkaya/docs/CV_YALCINKAYA_Deniz.pdf" style="color:#070504;background:#e2c08a;text-decoration:none;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600;">CV (PDF)</a>
+    </nav>
+  </header>
+  <main>
+    
+      <p><a href="/portfolio-deniz-yalcinkaya/projets/" style="color:#e2c08a;">← Retour aux Projets &amp; Alternance</a> · 09 / 10</p>
+      <h1>Afficheur numérique solaire intelligent</h1>
+      <p><strong>Projet Personnel · ESP32, IoT &amp; Impression 3D</strong> · 2025–2026 · Projet Perso · ESP32 &amp; Boîtier 3D</p>
+      <p>Conception et fabrication d'un afficheur numérique solaire sous ESP32 (boîtier imprimé en 3D branché sur le secteur dans le salon) connecté en Wi-Fi au réseau local de la maison pour récupérer par requêtes HTTP les mesures envoyées par le Shelly EM (2 pinces ampèremétriques), avec écran I2C et 3 LEDs indicatrices.</p>
+
+      <h2>01 · Contexte &amp; Enjeux</h2>
+      <p>Projet personnel domestique visant à visualiser en temps réel la production solaire et la consommation électrique de la maison depuis le salon, sans ordinateur, via le réseau Wi-Fi local.</p>
+
+      <h2>02 · Réalisation &amp; Architecture</h2>
+      <ul>
+        <li>Le module Shelly EM reçoit les données des 2 pinces ampèremétriques (Pince 1 sur la phase d’arrivée du boîtier de protection solaire, Pince 2 sur la phase d’arrivée du gros disjoncteur principal) puis met ces mesures à disposition par requêtes HTTP sur le réseau local de la maison.</li>
+        <li>Le boîtier ESP32 + afficheur est branché sur le secteur dans le salon et se connecte au Wi-Fi domestique pour interroger le Shelly EM en HTTP et récupérer les données en temps réel.</li>
+        <li>Restitution sur écran I2C des puissances instantanées (RÉSEAU et SOLAIRE en W) et du cumul journalier (CONSO J en kWh) avec 3 LEDs indicatrices en façade du boîtier modélisé et imprimé en 3D.</li>
+      </ul>
+      <p><strong>Outils :</strong> ESP32 / Arduino, C / C++, Shelly EM, Fusion 360, Bambu Studio (Slicer)</p>
+
+      <h2>03 · Preuves &amp; Mesures</h2>
+      <ul>
+        <li>Boîtier imprimé en 3D branché sur le secteur dans le salon (écran I2C RÉSEAU / SOLAIRE / CONSO J + 3 LEDs)</li>
+        <li>Récupération en Wi-Fi par requêtes HTTP locales des données transmises par le Shelly EM</li>
+        <li>Mesure double pince (boîtier de protection solaire &amp; gros disjoncteur principal)</li>
+      </ul>
+      <p><strong>Indicateurs :</strong> MCU &amp; Réseau : ESP32 · Wi-Fi HTTP local · Affichage : Écran I2C + 3 LEDs · Boîtier : Imp. 3D · Secteur salon</p>
+      <ul><li>Boîtier imprimé en 3D branché sur le secteur dans le salon : écran I2C (RÉSEAU, SOLAIRE, CONSO J) + 3 LEDs indicatrices (<a href="/portfolio-deniz-yalcinkaya/images/perso/esp32-afficheur-solaire.jpg" style="color:#e2c08a;">image</a>)</li><li>Module Shelly EM (requêtes HTTP sur le réseau local) avec Pince 2 sur la phase d’arrivée du gros disjoncteur principal (<a href="/portfolio-deniz-yalcinkaya/images/perso/shelly-em-disjoncteur.jpg" style="color:#e2c08a;">image</a>)</li></ul>
+
+      <h2>04 · Compétences mobilisées (Fiches AC)</h2>
+      <ul>
+        <li><a href="/portfolio-deniz-yalcinkaya/competences/AC21.01/" style="color:#e2c08a;">AC21.01 — Proposer des solutions techniques liées à l'analyse fonctionnelle</a> (70 %)</li>
+        <li><a href="/portfolio-deniz-yalcinkaya/competences/AC22.01/" style="color:#e2c08a;">AC22.01 — Identifier les tests et mesures à mettre en place pour valider le fonctionnement d'un système</a> (50 % → 100 %)</li>
+        <li><a href="/portfolio-deniz-yalcinkaya/competences/AC24.02/" style="color:#e2c08a;">AC24.02 — Exécuter la mise en service d’un système en respectant la procédure</a> (80 %)</li>
+      </ul>
+    
+  </main>
+  <footer style="border-top:1px solid rgba(255,255,255,0.14);margin-top:42px;padding-top:18px;font-size:13px;color:#bcb6ad;">
+    <p>© 2026 YALCINKAYA Deniz · BUT 3 Génie Électrique et Informatique Industrielle (GEII) — Parcours Automatisme et Informatique Industrielle (AII) (IUT de Toulon (Campus de La Garde, 2024–2027)) · Département 2EA (Production Électricité, Électronique et Automatisme)</p>
+    <p>Contact : <a href="mailto:deniz233@outlook.fr" style="color:#e2c08a;">deniz233@outlook.fr</a> · <a href="https://www.linkedin.com/in/deniz-yalcinkaya-b23651359" style="color:#e2c08a;">LinkedIn</a> · <a href="https://github.com/YalcinkayaDeniz" style="color:#e2c08a;">GitHub</a></p>
+  </footer>
+</div>
+    </div>
+  </body>
+</html>

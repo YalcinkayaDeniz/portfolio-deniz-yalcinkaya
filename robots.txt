@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://yalcinkayadeniz.github.io/portfolio-deniz-yalcinkaya/sitemap.xml
