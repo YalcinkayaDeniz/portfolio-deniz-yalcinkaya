@@ -4,6 +4,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   Award,
+  Camera,
   CheckCircle2,
   Expand,
   Layers,
@@ -208,12 +209,18 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({
                   type="button"
                   onClick={() => onOpenLightbox(heroGallery, 0)}
                   aria-label={`${t.enlarge} — ${project.title}`}
-                  className="keep-dark group relative block w-full overflow-hidden rounded-3xl border border-white/15 bg-black/50 text-left shadow-[0_24px_60px_-28px_rgba(0,0,0,0.9)]"
+                  className={`keep-dark group relative block w-full overflow-hidden rounded-3xl border border-white/15 text-left shadow-[0_24px_60px_-28px_rgba(0,0,0,0.9)] ${
+                    heroGallery[0]?.fit === 'contain' ? 'bg-white' : 'bg-black/50'
+                  }`}
                 >
                   <img
                     src={project.coverImage}
                     alt={project.title}
-                    className="aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    className={`aspect-[4/3] w-full transition-transform duration-500 group-hover:scale-105 ${
+                      heroGallery[0]?.fit === 'contain'
+                        ? 'object-contain p-4'
+                        : 'object-cover'
+                    }`}
                   />
                   <div
                     aria-hidden="true"
@@ -232,23 +239,23 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({
                   </div>
                 </button>
               ) : (
-                <div className="glass plaque-ring flex aspect-[4/3] w-full flex-col justify-between rounded-3xl p-6">
+                <div className="glass plaque-ring flex aspect-[4/3] w-full flex-col justify-between rounded-3xl border border-dashed border-[#e2c08a]/35 p-6">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="rounded-full border border-emerald-400/40 bg-emerald-500/12 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.14em] text-emerald-300">
+                    <span className="rounded-full border border-white/20 bg-white/[0.06] px-3 py-1 text-[11px] font-medium uppercase tracking-[0.14em] text-[#e2c08a]">
                       {project.indexLabel} ·{' '}
                       {getCategoryLabel(project.category, lang, 'long')}
                     </span>
-                    <Sparkles
+                    <Camera
                       className="h-4 w-4 text-[#e2c08a]"
                       aria-hidden="true"
                     />
                   </div>
                   <div>
                     <p className="font-display text-lg font-medium text-white">
-                      {t.noPhotoTitle}
+                      {t.photoSlotTitle}
                     </p>
                     <p className="mt-1.5 text-xs leading-relaxed text-[#bcb6ad]">
-                      {t.noPhotoDesc}
+                      {t.photoSlotDesc}
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-1.5">
@@ -386,8 +393,8 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({
             ))}
           </div>
 
-          {/* Galerie cliquable Lightbox */}
-          {project.gallery.length > 0 && (
+          {/* Galerie cliquable Lightbox ou emplacement réservé */}
+          {project.gallery.length > 0 ? (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {project.gallery.map((img, idx) => (
                 <button
@@ -397,12 +404,18 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({
                   aria-label={`${t.openFullscreen} : ${img.caption}`}
                   className="glass group flex flex-col overflow-hidden rounded-2xl text-left transition-all hover:border-[#e2c08a]/60"
                 >
-                  <div className="keep-dark relative aspect-[16/10] w-full overflow-hidden bg-black/60">
+                  <div
+                    className={`keep-dark relative aspect-[16/10] w-full overflow-hidden ${
+                      img.fit === 'contain' ? 'bg-white p-2.5' : 'bg-black/60'
+                    }`}
+                  >
                     <img
                       src={img.src}
                       alt={img.alt}
                       loading="lazy"
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      className={`h-full w-full transition-transform duration-500 group-hover:scale-105 ${
+                        img.fit === 'contain' ? 'object-contain' : 'object-cover'
+                      }`}
                     />
                     <span className="absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-full border border-white/25 bg-black/65 text-white opacity-85 backdrop-blur-md transition-all group-hover:bg-white group-hover:text-[#070504] group-hover:opacity-100">
                       <Expand className="h-3.5 w-3.5" aria-hidden="true" />
@@ -416,6 +429,20 @@ export const ProjectDetailView: React.FC<ProjectDetailViewProps> = ({
                 </button>
               ))}
             </div>
+          ) : (
+            !project.hasSchematic && (
+              <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-white/20 bg-white/[0.02] px-6 py-8 text-center">
+                <span className="flex h-11 w-11 items-center justify-center rounded-full border border-[#e2c08a]/40 bg-[#d57a2a]/15 text-[#e2c08a]">
+                  <Camera className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <p className="font-display text-sm font-medium text-white sm:text-base">
+                  {t.photoSlotTitle}
+                </p>
+                <p className="max-w-lg text-xs leading-relaxed text-[#bcb6ad]">
+                  {t.photoSlotDesc}
+                </p>
+              </div>
+            )
           )}
 
           {/* Schéma interactif conditionnel */}

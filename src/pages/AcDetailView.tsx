@@ -5,7 +5,9 @@ import {
   ArrowRight,
   ArrowUpRight,
   Award,
+  Camera,
   CheckCircle2,
+  Clock,
   Expand,
   Layers,
   Target,
@@ -169,12 +171,21 @@ export const AcDetailView: React.FC<AcDetailViewProps> = ({
                 <span className="rounded-full border border-[#e2c08a]/60 bg-[#d57a2a]/20 px-3.5 py-1 font-display text-sm font-semibold tracking-wide text-[#e2c08a]">
                   {ac.code}
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-500/12 px-3 py-1 text-xs font-medium text-emerald-300">
-                  <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>
-                    {ac.butLevel} {t.validatedSuffix}
+                {ac.status === 'validated' ? (
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-500/12 px-3 py-1 text-xs font-medium text-emerald-300">
+                    <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>
+                      {ac.butLevel} {t.validatedSuffix}
+                    </span>
                   </span>
-                </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-[#e2c08a]/50 bg-[#d57a2a]/12 px-3 py-1 text-xs font-medium text-[#e2c08a]">
+                    <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>
+                      {ac.butLevel} · {t.inProgressSuffix}
+                    </span>
+                  </span>
+                )}
                 <span className="rounded-full border border-white/15 bg-white/[0.04] px-3 py-1 text-xs text-[#bcb6ad]">
                   {ac.levelLabel}
                 </span>
@@ -197,7 +208,7 @@ export const AcDetailView: React.FC<AcDetailViewProps> = ({
               <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
                 <motion.div
                   initial={{ width: 0 }}
-                  animate={{ width: `${ac.evaluation}%` }}
+                  animate={{ width: `${ac.evaluation ?? 0}%` }}
                   transition={{ duration: 0.75, ease: [0.16, 0.84, 0.3, 1] }}
                   className="h-full rounded-full"
                   style={{
@@ -265,7 +276,8 @@ export const AcDetailView: React.FC<AcDetailViewProps> = ({
                           : 'text-[#bcb6ad] hover:text-white'
                       }`}
                     >
-                      {t.traceLabel} {idx + 1} ({trace.score} %)
+                      {t.traceLabel} {idx + 1} (
+                      {trace.score !== null ? `${trace.score} %` : t.evalPending})
                     </button>
                   );
                 })}
@@ -291,7 +303,8 @@ export const AcDetailView: React.FC<AcDetailViewProps> = ({
 
                   <span className="rounded-full border border-[#e2c08a]/50 bg-[#d57a2a]/20 px-3.5 py-1 font-display text-xs font-semibold text-[#e2c08a]">
                     {t.scoreTraceLabel}{' '}
-                    {hasMultiTraces ? `${tIdx + 1} ` : ''}: {trace.score} %
+                    {hasMultiTraces ? `${tIdx + 1} ` : ''}:{' '}
+                    {trace.score !== null ? `${trace.score} %` : t.evalPending}
                   </span>
                 </div>
 
@@ -299,7 +312,7 @@ export const AcDetailView: React.FC<AcDetailViewProps> = ({
                   {trace.description}
                 </p>
 
-                {trace.images.length > 0 && (
+                {trace.images.length > 0 ? (
                   <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {trace.images.map((img, imgIdx) => (
                       <button
@@ -309,12 +322,20 @@ export const AcDetailView: React.FC<AcDetailViewProps> = ({
                         aria-label={`${t.zoomProofPrefix} ${img.caption}`}
                         className="group flex flex-col overflow-hidden rounded-2xl border border-white/15 bg-black/50 text-left transition-all hover:border-[#e2c08a]/65"
                       >
-                        <div className="keep-dark relative aspect-[16/10] w-full overflow-hidden">
+                        <div
+                          className={`keep-dark relative aspect-[16/10] w-full overflow-hidden ${
+                            img.fit === 'contain' ? 'bg-white p-2.5' : ''
+                          }`}
+                        >
                           <img
                             src={img.src}
                             alt={img.alt}
                             loading="lazy"
-                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                            className={`h-full w-full transition-transform duration-500 group-hover:scale-105 ${
+                              img.fit === 'contain'
+                                ? 'object-contain'
+                                : 'object-cover'
+                            }`}
                           />
                           <span className="absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-full border border-white/25 bg-black/70 text-white backdrop-blur-md transition-colors group-hover:bg-white group-hover:text-[#070504]">
                             <Expand className="h-3.5 w-3.5" aria-hidden="true" />
@@ -327,6 +348,18 @@ export const AcDetailView: React.FC<AcDetailViewProps> = ({
                         </div>
                       </button>
                     ))}
+                  </div>
+                ) : (
+                  <div className="mt-5 flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-white/20 bg-white/[0.02] px-5 py-7 text-center">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[#e2c08a]/40 bg-[#d57a2a]/15 text-[#e2c08a]">
+                      <Camera className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <p className="font-display text-sm font-medium text-white">
+                      {t.photoSlotTitle}
+                    </p>
+                    <p className="max-w-md text-xs leading-relaxed text-[#928b81]">
+                      {t.photoSlotDesc}
+                    </p>
                   </div>
                 )}
 
@@ -464,7 +497,7 @@ export const AcDetailView: React.FC<AcDetailViewProps> = ({
                 <div className="h-2.5 w-full overflow-hidden rounded-full bg-white/10">
                   <motion.div
                     initial={{ width: 0 }}
-                    whileInView={{ width: `${ac.evaluation}%` }}
+                    whileInView={{ width: `${ac.evaluation ?? 0}%` }}
                     viewport={{ once: true, amount: 0.4 }}
                     transition={{
                       duration: 0.85,
@@ -498,7 +531,17 @@ export const AcDetailView: React.FC<AcDetailViewProps> = ({
               <span>
                 {t.blockPrefix} {ac.levelLabel}
               </span>
-              <span className="text-emerald-300">{t.statusValidated}</span>
+              <span
+                className={
+                  ac.status === 'validated'
+                    ? 'text-emerald-300'
+                    : 'text-[#e2c08a]'
+                }
+              >
+                {ac.status === 'validated'
+                  ? t.statusValidated
+                  : `${ac.butLevel} · ${t.inProgressSuffix}`}
+              </span>
             </div>
           </section>
         </Reveal>

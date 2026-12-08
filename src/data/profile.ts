@@ -103,22 +103,22 @@ export const QUICK_ACCESS_CARDS: QuickAccessCard[] = [
   {
     id: 'qa-sae',
     title: 'Projets Univ · SAÉ IUT',
-    subtitle: 'BUT 1 & BUT 2 · De KiCad à LabView',
+    subtitle: 'BUT 1, 2 & 3 · De KiCad à M340 & AIS',
     description:
-      '5 projets universitaires documentés : SmartLight, Maquette Domotique, Robot IR & Filtre de Rauch, Ventilateur industriel et Supervision Shelly EM.',
+      '7 projets universitaires documentés : SmartLight, Maquette Domotique, Robot & Filtre de Rauch, Ventilateur, Shelly EM, Simulateur AIS OpenCPN et Robot cartésien M340.',
     route: 'projets',
     categoryFilter: 'sae',
-    metric: '5 SAÉ Univ',
+    metric: '7 SAÉ Univ',
   },
   {
     id: 'qa-naval',
     title: 'Projets Pro · Naval Group',
     subtitle: 'Alternance · MCO Défense & Bancs',
     description:
-      'Banc de régulation de température FDI, essais Groupe Convertisseur Force sur SNA Rubis, maintenance et diagnostic sur CMT Andromède et FLF Aconit.',
+      'Banc FDI, essais GCF SNA Rubis, MCO CMT Andromède / FLF Aconit, dépannage alimentation X650 PSU et qualification variateur ACS355 (SNA Suffren).',
     route: 'projets',
     categoryFilter: 'naval',
-    metric: '3 missions Pro',
+    metric: '5 missions Pro',
   },
   {
     id: 'qa-perso',
@@ -133,11 +133,11 @@ export const QUICK_ACCESS_CARDS: QuickAccessCard[] = [
   {
     id: 'qa-competences',
     title: 'Compétences & Outils Pro',
-    subtitle: '10 blocs · 16 AC · 11 outils métier',
+    subtitle: '10 blocs · 22 AC · 13 outils métier',
     description:
-      'Les 10 blocs de niveaux de compétence reliés aux projets et fiches AC, complétés par la case Outils Pro (KiCad, Fusion 360, Bambu Studio, EcoStruxure…).',
+      'Les 10 blocs de niveaux de compétence reliés aux projets et fiches AC (BUT 1 à BUT 3), complétés par la case Outils Pro (KiCad, Fusion 360, Bambu Studio, EcoStruxure…).',
     route: 'competences',
-    metric: '10 blocs · 11 outils',
+    metric: '10 blocs · 13 outils',
   },
 ];
 
@@ -201,21 +201,45 @@ export const TOOL_TAGS: ToolTag[] = [
     label: 'Automates',
     category: 'Automatisme Industriel',
     description:
-      'Tests de signaux TOR et analogiques (PT100), mise en œuvre UniLogic/UniStream et diagnostic de chaînes automatisées navales.',
-    projectIds: ['sae-domotique', 'naval-cmt-andromede'],
-    acCodes: ['AC12.01', 'AC23.03'],
+      'Tests de signaux TOR et analogiques (PT100), mise en œuvre UniLogic/UniStream, variateurs ACS355, Modicon M340 / Lexium 32 et diagnostic naval.',
+    projectIds: [
+      'sae-domotique',
+      'naval-cmt-andromede',
+      'naval-acs355-variateur',
+      'sae-robot-cartesien',
+    ],
+    acCodes: ['AC12.01', 'AC23.03', 'AC32.03', 'AC34.01', 'AC34.02'],
+    but3BlockIds: ['but3-verifier-3', 'but3-integrer-2'],
   },
   {
     id: 'ecostruxure-control-expert',
     label: 'EcoStruxure Control Expert',
     category: 'Automatisme Industriel · Schneider Electric',
     description:
-      'Programmation, configuration et mise en service d’automates programmables industriels Schneider Electric (Modicon, langages CEI 61131-3 : Ladder, ST, FBD, Grafcet), utilisé dans le cadre du projet SAÉ BUT 3.',
-    projectIds: [],
-    acCodes: [],
-    but3BlockIds: ['but3-concevoir-3', 'but3-verifier-3', 'but3-integrer-2'],
-    usageNote:
-      'Utilisé sur le projet SAÉ BUT 3 (fiche projet et preuves BUT 3 à venir dans le portfolio).',
+      'Programmation, configuration matérielle et mise en service d’automates Schneider Electric Modicon M340 (Ladder, FBD, blocs Motion CANopen pour Lexium 32), mis en œuvre sur la SAÉ 5.01 (Robot cartésien 2 axes).',
+    projectIds: ['sae-robot-cartesien'],
+    acCodes: ['AC34.01', 'AC34.02'],
+    but3BlockIds: ['but3-integrer-2'],
+  },
+  {
+    id: 'vijeo-designer',
+    label: 'Vijeo Designer · IHM',
+    category: 'Supervision Locale & Bus Terrain',
+    description:
+      'Développement d’interfaces opérateur Harmony (HMIGTO4310), configuration Modbus RTU maître sur liaison série RS485 (19 200 bauds, parité paire) et alignement des tables d’échange M340.',
+    projectIds: ['sae-robot-cartesien'],
+    acCodes: ['AC34.01', 'AC34.02'],
+    but3BlockIds: ['but3-integrer-2'],
+  },
+  {
+    id: 'python-ais',
+    label: 'Python · Réseaux & AIS',
+    category: 'Informatique Industrielle & Réseaux',
+    description:
+      'Développement Python de décodeurs de trames AIS réelles, encodage de trames PGN, interface cartographique et diffusion broadcast réseau vers OpenCPN sous Linux (R5.AII).',
+    projectIds: ['sae-ais-opencpn'],
+    acCodes: ['AC31.03'],
+    but3BlockIds: ['but3-concevoir-3'],
   },
   {
     id: 'shelly-em',
@@ -244,12 +268,15 @@ export const TOOL_TAGS: ToolTag[] = [
     label: 'LCR / Analyseur de puissance',
     category: 'Instrumentation & Essais',
     description:
-      'Mesures de capacité de racks de puissance (BK880), analyse de puissance GCF (jusqu’à 64 kVA) et caractérisation fréquentielle.',
+      'Mesures de capacité de racks de puissance (BK880), analyse de puissance GCF (jusqu’à 64 kVA), essais variateur ACS355, diagnostic X650 PSU et caractérisation fréquentielle.',
     projectIds: [
       'naval-sna-rubis',
       'naval-cmt-andromede',
+      'naval-x650-psu',
+      'naval-acs355-variateur',
       'sae-robot-rauch',
     ],
-    acCodes: ['AC12.03', 'AC22.01', 'AC23.01'],
+    acCodes: ['AC12.03', 'AC22.01', 'AC23.01', 'AC32.01', 'AC32.02', 'AC32.03'],
+    but3BlockIds: ['but3-verifier-3'],
   },
 ];

@@ -10,6 +10,7 @@ export interface ProjectImage {
   src: string;
   alt: string;
   caption: string;
+  fit?: 'cover' | 'contain';
 }
 
 export interface Project {
@@ -37,7 +38,7 @@ export interface AcTrace {
   id: string;
   label: string;
   context: string;
-  score: number;
+  score: number | null;
   description: string;
   improvementAxis: string;
   images: ProjectImage[];
@@ -48,10 +49,10 @@ export interface AcFiche {
   title: string;
   competenceName: CompetenceName;
   levelLabel: string;
-  butLevel: 'BUT1' | 'BUT2';
-  status: 'validated';
+  butLevel: 'BUT1' | 'BUT2' | 'BUT3';
+  status: 'validated' | 'in-progress';
   blockId: string;
-  evaluation: number;
+  evaluation: number | null;
   evaluationDisplay: string;
   justification: string;
   improvementAxes: string[];
@@ -64,7 +65,7 @@ export interface CompetenceBlock {
   id: string;
   competence: CompetenceName;
   levelNumber: number;
-  butLevel: 'BUT1' | 'BUT2';
+  butLevel: 'BUT1' | 'BUT2' | 'BUT3';
   title: string;
   subtitle: string;
   evalRange: string;

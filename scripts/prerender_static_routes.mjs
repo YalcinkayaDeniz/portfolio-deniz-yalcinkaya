@@ -389,7 +389,11 @@ async function main() {
         .map(
           (trace) => `
         <article style="margin-bottom:14px;">
-          <h3>${esc(trace.label)} (${esc(trace.context)} · ${trace.score} %)</h3>
+          <h3>${esc(trace.label)} (${esc(trace.context)} · ${
+            trace.score !== null && trace.score !== undefined
+              ? `${trace.score} %`
+              : 'À définir'
+          })</h3>
           <p>${esc(trace.description)}</p>
           <p><strong>Axe d'amélioration :</strong> ${esc(trace.improvementAxis)}</p>
         </article>`

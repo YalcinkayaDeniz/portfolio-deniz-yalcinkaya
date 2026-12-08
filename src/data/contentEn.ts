@@ -93,22 +93,22 @@ export const QUICK_ACCESS_CARDS_EN: QuickAccessCard[] = [
   {
     id: 'qa-sae',
     title: 'Academic · IUT SAÉ',
-    subtitle: 'BUT 1 & BUT 2 · KiCad to LabView',
+    subtitle: 'BUT 1, 2 & 3 · KiCad to M340 & AIS',
     description:
-      '5 documented university projects: SmartLight, PLC Home Automation, IR Robot & Rauch Filter, Industrial Fan Protection and Shelly EM Supervision.',
+      '7 documented university projects: SmartLight, PLC Home Automation, IR Robot & Rauch Filter, Industrial Fan, Shelly EM, AIS OpenCPN Simulator and M340 Cartesian Robot.',
     route: 'projets',
     categoryFilter: 'sae',
-    metric: '5 Academic SAÉ',
+    metric: '7 Academic SAÉ',
   },
   {
     id: 'qa-naval',
     title: 'Industry Pro · Naval Group',
     subtitle: 'Apprenticeship · Naval ISS & Benches',
     description:
-      'FDI temperature regulation test bench, Force Converter Group trials on SSN Rubis, maintenance and troubleshooting on CMT Andromède and FLF Aconit.',
+      'FDI regulation bench, SSN Rubis GCF trials, CMT Andromède / FLF Aconit ISS, X650 PSU troubleshooting and ABB ACS355 drive qualification (SSN Suffren).',
     route: 'projets',
     categoryFilter: 'naval',
-    metric: '3 Pro missions',
+    metric: '5 Pro missions',
   },
   {
     id: 'qa-perso',
@@ -123,11 +123,11 @@ export const QUICK_ACCESS_CARDS_EN: QuickAccessCard[] = [
   {
     id: 'qa-competences',
     title: 'Skills & Pro Tools',
-    subtitle: '10 blocks · 16 ACs · 11 engineering tools',
+    subtitle: '10 blocks · 22 ACs · 13 engineering tools',
     description:
-      'All 10 competency level blocks linked to projects and AC sheets, paired with the Pro Tools catalog (KiCad, Fusion 360, Bambu Studio, EcoStruxure…).',
+      'All 10 competency level blocks linked to projects and AC sheets (BUT 1 to BUT 3), paired with the Pro Tools catalog (KiCad, Fusion 360, Bambu Studio, EcoStruxure…).',
     route: 'competences',
-    metric: '10 blocks · 11 tools',
+    metric: '10 blocks · 13 tools',
   },
 ];
 
@@ -175,15 +175,25 @@ export const TOOL_TAGS_EN: Record<
     label: 'PLCs',
     category: 'Industrial Automation',
     description:
-      'Digital I/O and analog (PT100) testing, UniLogic/UniStream commissioning and troubleshooting of naval automated loops.',
+      'Digital I/O and analog (PT100) testing, UniLogic/UniStream commissioning, ACS355 drives, Modicon M340 / Lexium 32 and naval automation.',
   },
   'ecostruxure-control-expert': {
     label: 'EcoStruxure Control Expert',
     category: 'Industrial Automation · Schneider Electric',
     description:
-      'PLC programming, hardware configuration and commissioning for Schneider Electric Modicon controllers (IEC 61131-3: Ladder, ST, FBD, Grafcet), used on the BUT 3 SAÉ project.',
-    usageNote:
-      'Used on the BUT 3 SAÉ project (BUT 3 project sheet and field evidence upcoming in the portfolio).',
+      'PLC programming, hardware configuration and commissioning for Schneider Electric Modicon M340 controllers (Ladder, FBD, CANopen Motion blocks for Lexium 32), applied on SAÉ 5.01 (2-Axis Cartesian Robot).',
+  },
+  'vijeo-designer': {
+    label: 'Vijeo Designer · HMI',
+    category: 'Local Supervision & Fieldbus',
+    description:
+      'Harmony operator panel (HMIGTO4310) engineering, Modbus RTU master configuration over RS485 serial link (19,200 baud, even parity) and 32-bit M340 word alignment.',
+  },
+  'python-ais': {
+    label: 'Python · Networks & AIS',
+    category: 'Industrial IT & Networking',
+    description:
+      'Python development of real-time AIS frame decoders, PGN frame encoders, interactive map UI and LAN broadcast streaming into OpenCPN on Linux (R5.AII).',
   },
   'shelly-em': {
     label: 'Shelly EM',
@@ -201,7 +211,7 @@ export const TOOL_TAGS_EN: Record<
     label: 'LCR / Power Analyzer',
     category: 'Instrumentation & Testing',
     description:
-      'Power capacitor bank measurements (BK880 LCR meter), high-power converter analysis (up to 64 kVA) and frequency characterization.',
+      'Power capacitor bank measurements (BK880 LCR meter), high-power converter analysis (up to 64 kVA), ACS355 drive trials, X650 PSU diagnostics and frequency characterization.',
   },
 };
 
@@ -621,6 +631,128 @@ export const PROJECTS_EN: Record<
       },
     ],
   },
+  'sae-ais-opencpn': {
+    title: 'R5.AII · Advanced Networks & Supervision — AIS Track Simulator',
+    subtitle: 'IUT of Toulon · R5.AII · BUT 3',
+    tag: 'SAÉ BUT 3 · Networking & Python',
+    summary:
+      'Python software decoding live AIS frames from an antenna-connected receiver, encoding synthetic PGN frames via an interactive map UI and broadcasting simulated vessel tracks to OpenCPN on the local lab LAN.',
+    context:
+      'Completed within the BUT 3 GEII R5.AII module (Advanced Networks & Supervision) to inject simulated maritime tracks onto OpenCPN charts while strictly complying with RF regulations (LAN broadcast only, no RF transmission).',
+    realization: [
+      'Developed a Python decoder parsing real AIS frames captured from an antenna-fed AIS receiver to master every maritime message field.',
+      'Built a dedicated PGN frame encoder breaking down each field (MMSI, coordinates, heading, speed, vessel name) driven by an interactive UI.',
+      'Created an interactive map & visualization interface to place synthetic ships and broadcast them over the classroom LAN into OpenCPN, documented with a full design dossier and Linux installation guide.',
+    ],
+    proofsHighlights: [
+      'Python AIS decoder & field-by-field PGN frame generator connected to OpenCPN',
+      'Interactive coordinate-placement map and safe classroom LAN broadcast',
+      'Complete system design dossier and Linux installation guide (AC31.03)',
+    ],
+    metrics: [
+      { label: 'Language / Chart', value: 'Python + OpenCPN' },
+      { label: 'Protocol', value: 'AIS / PGN Frames' },
+      { label: 'Skill', value: 'Design · Lvl. 3' },
+    ],
+    tools: ['Python · Networks & AIS'],
+    galleryCaptions: [],
+  },
+  'naval-x650-psu': {
+    title: 'X650 PSU Power/Switch Module Fault Diagnosis & Repair (SSN Suffren)',
+    subtitle: 'Naval Group · Electronics Workshop · BUT 3',
+    tag: 'Naval Group · Maintenance & Diagnostics',
+    summary:
+      'Workshop investigation of a backplane-mounted X650 PSU power/switch module for Suffren-class SSNs exhibiting a Solid Red fault LED (FAN_FAULT): root-cause identification via electrical measurements and full restoration.',
+    context:
+      'Sent to the workshop for inspection with a solid red fault indicator, this hot-swappable backplane PSU module powers onboard naval equipment in electrical cabinets aboard Suffren-class nuclear attack submarines.',
+    realization: [
+      'Initial symptom correlation: Solid Red indicator (mapped to FAN_FAULT / OTP in the manufacturer manual) paired with abnormal acoustic noise from both cooling fans.',
+      'Module disassembly and live electrical checks: fan supply rail voltage verified nominal, while ammeter testing revealed abnormally high current draw across both fans.',
+      'Mechanical inspection off-power confirmed fouled, seized fan bearings; replaced both cooling fans and verified normal Solid Green LED status upon power-up.',
+    ],
+    proofsHighlights: [
+      'Live rail voltage + ammeter measurements pinpointing seized cooling fans (AC32.01)',
+      'Replacement of both fans restoring nominal Solid Green operation (AC32.02)',
+      'Manufacturer LED status table used for fault-tree verification',
+    ],
+    metrics: [
+      { label: 'Program', value: 'Suffren-class SSN' },
+      { label: 'Fault cleared', value: 'FAN_FAULT → Solid Green' },
+      { label: 'Skills', value: 'Verify · Lvl. 3' },
+    ],
+    tools: ['LCR / Power Analyzer'],
+    galleryCaptions: [
+      {
+        alt: 'X650 PSU backplane power/switch module',
+        caption: 'Hot-swappable backplane X650 PSU power/switch module',
+      },
+      {
+        alt: 'X650 PSU LED status condition table',
+        caption: 'Manufacturer LED condition matrix: Solid Red (FAN_FAULT) → Solid Green',
+      },
+    ],
+  },
+  'naval-acs355-variateur': {
+    title: 'ABB ACS355 Frequency Drive Commissioning & Trials (SSN Suffren)',
+    subtitle: 'Naval Group · Drive Test Bench · BUT 3',
+    tag: 'Naval Group · Testing & Compliance',
+    summary:
+      'Workshop bench wiring, motor nameplate parameterization and full qualification testing of a new ABB ACS355 AC drive prior to onboard installation on a Suffren-class submarine.',
+    context:
+      'Before installing a new variable frequency drive aboard a Suffren-class SSN to drive an auxiliary electric motor, a full workshop commissioning and acceptance procedure is executed per manufacturer documentation.',
+    realization: [
+      'Bench wiring per manual: three-phase motor connected in delta configuration, switches wired on digital inputs (DI) and a potentiometer on analog input AI1 (0–10 V) for speed reference.',
+      'Powered up the drive and programmed motor nameplate parameters through the integrated micro-panel.',
+      'Validated motor start with the primary switch, direction reversal and acceleration/deceleration ramps before unwiring and certifying onboard compliance.',
+    ],
+    proofsHighlights: [
+      'Delta-wired 3-phase motor bench + DI switches and 0–10 V analog speed pot',
+      'Motor nameplate configuration, direction reversal and ramp profile trials',
+      'Workshop compliance certification prior to onboard installation (AC32.03)',
+    ],
+    metrics: [
+      { label: 'Drive', value: 'ABB ACS355 (3-Phase)' },
+      { label: 'Program', value: 'Suffren-class SSN' },
+      { label: 'Skill', value: 'Verify · Lvl. 3' },
+    ],
+    tools: ['PLCs', 'LCR / Power Analyzer'],
+    galleryCaptions: [
+      {
+        alt: '3D power and control wiring diagram of ABB ACS355 drive',
+        caption: 'Power wiring, EMC shield clamp and control terminals of ABB ACS355',
+      },
+      {
+        alt: 'Official ABB ACS355 terminal block & power wiring schematic',
+        caption: 'Official wiring diagram: digital inputs (DI1–DI5), analog AI1 and 3-phase motor output',
+      },
+    ],
+  },
+  'sae-robot-cartesien': {
+    title: 'SAÉ 5.01 · 2-Axis Cartesian Robot (M340, CANopen & Modbus HMI)',
+    subtitle: 'IUT of Toulon · SAÉ 5.01 · BUT 3',
+    tag: 'SAÉ BUT 3 · Automation & Motion',
+    summary:
+      'Full design, EcoStruxure Control Expert programming and commissioning of a 2-axis belt-driven Cartesian robot (Schneider Modicon M340, Lexium 32 servo drives over CANopen and Harmony HMIGTO4310 HMI over Modbus RTU RS485).',
+    context:
+      'BUT 3 GEII systems integration project (SAÉ 5.01) aimed at delivering a safe, fully operational 2-axis robotic cell in Manual and Automatic modes alongside a reproducible installation and acceptance procedure.',
+    realization: [
+      'Hardware & fieldbus deployment (AC34.01): safety/power wiring inspection (E-Stop, inductive limits, isolated output groups), Modicon M340 rack setup (BMXP3420102, BMXDDI1602, BMXDRA1605, BMXNOC0401.2), Lexium 32 CANopen node addressing and RS485 link (HMI COM2 ↔ CPU Modbus port).',
+      'Data exchange mapping: M340 exchange table allocation (%M50–%M60 EBOOL modes/status; %MW200–%MW208 32-bit DINT/UDINT position setpoints and feedback) paired with Vijeo Designer Modbus master configuration.',
+      'Functional validation & acceptance (AC34.02): safety interlock tests, software stroke limits (X ∈ [0 ; 520,000], Y ∈ [0 ; 325,000]), HOMING calibration, belt repeatability verification (± 0.05 to 0.1 mm) and zero-fault RS485 HMI acceptance.',
+    ],
+    proofsHighlights: [
+      'Modicon M340 PLC (EcoStruxure Control Expert) + Lexium 32 CANopen motion blocks (MC_Power, MC_Home, MC_MoveAbsolute)',
+      'Harmony HMIGTO4310 HMI (Vijeo Designer) over Modbus RTU RS485 (19,200 baud, even parity)',
+      'Verified ± 0.05–0.1 mm mechanical repeatability and full reproducible commissioning procedure',
+    ],
+    metrics: [
+      { label: 'PLC / Motion', value: 'M340 + Lexium 32' },
+      { label: 'Fieldbuses', value: 'CANopen + RS485' },
+      { label: 'Repeatability', value: '± 0.05 to 0.1 mm' },
+    ],
+    tools: ['EcoStruxure Control Expert', 'PLCs', 'Vijeo Designer · HMI'],
+    galleryCaptions: [],
+  },
 };
 
 export const COMPETENCE_BLOCKS_EN: Record<
@@ -666,86 +798,81 @@ export const BUT3_BLOCKS_EN: Record<
   'but3-concevoir-3': {
     title: 'Design · Level 3',
     subtitle:
-      'Design the full architecture of a complex system integrating regulatory, safety and environmental constraints',
+      'Design a system by adopting a selective approach in technology choices',
     acTargets: [
       {
         code: 'AC31.01',
-        title:
-          'Author specification documents integrating industrial standards and constraints',
+        title: 'Contribute to drafting technical specifications',
       },
       {
         code: 'AC31.02',
-        title: 'Optimize and justify hardware and software architecture choices',
+        title: 'Justify the relevance of technological choices',
       },
       {
         code: 'AC31.03',
-        title:
-          'Lead the build of a multi-technology system through final acceptance testing',
+        title: 'Write a complete design engineering dossier',
       },
     ],
   },
   'but3-verifier-3': {
     title: 'Verify · Level 3',
     subtitle:
-      'Define an end-to-end qualification and acceptance test strategy for complex systems autonomously',
+      'Develop a quality-driven procedure to validate system operation',
     acTargets: [
       {
         code: 'AC32.01',
-        title:
-          'Establish a complete validation and acceptance plan (factory & onboard)',
+        title: 'Evaluate the root cause of a malfunction',
       },
       {
         code: 'AC32.02',
-        title:
-          'Operate advanced test equipment and analyze measurement dispersion',
+        title: 'Propose a corrective solution to a malfunction',
       },
       {
         code: 'AC32.03',
-        title:
-          'Rule on system compliance and issue substantiated technical reservations',
+        title: 'Produce a test procedure to validate system compliance',
       },
     ],
   },
   'but3-maintenir-2': {
     title: 'Maintain · Level 2',
     subtitle:
-      'Lead complex fault diagnostics, multi-system expertise and ISS reliability improvements',
+      'Implement a maintenance strategy to guarantee optimal system operation',
     acTargets: [
       {
         code: 'AC33.01',
-        title: 'Organize and schedule preventive and condition-based maintenance',
+        title: 'Propose a maintenance solution',
       },
       {
         code: 'AC33.02',
-        title:
-          'Diagnose complex faults across multi-technology industrial systems',
+        title: 'Assess system downtime and maintenance costs',
       },
       {
         code: 'AC33.03',
+        title: 'Produce a maintenance procedure',
+      },
+      {
+        code: 'AC33.04',
         title:
-          'Propose and qualify reliability improvements and lessons learned (RETEX)',
+          'Provide technical support to stakeholders nationally and internationally',
       },
     ],
   },
   'but3-integrer-2': {
     title: 'Integrate · Level 2',
     subtitle:
-      'Coordinate field installation, system interfacing and operational commissioning autonomously',
+      'Interact with stakeholders from protocol design through installation in a quality framework',
     acTargets: [
       {
         code: 'AC34.01',
-        title:
-          'Prepare and secure site or onboard installation according to safety clearances',
+        title: 'Plan installation and commissioning of new equipment',
       },
       {
         code: 'AC34.02',
-        title:
-          'Interface and configure automation, power and supervision subsystems',
+        title: 'Produce a system installation and commissioning procedure',
       },
       {
         code: 'AC34.03',
-        title:
-          'Conduct sea/industrial commissioning trials and deliver technical documentation',
+        title: 'Deliver system compliance dossier with version control',
       },
     ],
   },
@@ -845,9 +972,9 @@ const RAW_AC_FICHES_EN: Record<
     title: 'Apply a test procedure',
     levelLabel: 'Verify · Level 1',
     justification:
-      'Executed methodical tests on a PLC-controlled home automation bench: PT100 temperature readings and digital I/O verification.',
+      'Executed methodical tests on a PLC-controlled home automation bench (PT100 & digital I/O) as well as functional validation of the SmartLight PCB prototype after soldering.',
     improvementAxes: [
-      'Increase rigor in logging and traceability of measurements taken on the bench.',
+      'Increase rigor in logging and traceability of measurements taken across benches and prototypes.',
     ],
     traces: [
       {
@@ -864,6 +991,23 @@ const RAW_AC_FICHES_EN: Record<
             src: './images/preuves/maquette-domotique-automate.png',
             alt: 'Home automation bench and PLC during tests',
             caption: 'Home automation test bench and PLC',
+          },
+        ],
+      },
+      {
+        id: 'trace-ac1201-smartlight',
+        label: 'SAÉ 1.01 — SmartLight Functional Bench Tests',
+        context: 'SAÉ 1.01 SmartLight · IUT of Toulon',
+        score: 70,
+        description:
+          'Applied electrical and software test procedures to the SmartLight prototype (I/O checks, supply rails and LED control verification post-soldering).',
+        improvementAxis:
+          'Standardize pre-power-on inspection checklists.',
+        images: [
+          {
+            src: './images/preuves/smartlight-pcb-kicad-3d.png',
+            alt: 'Lab-tested SmartLight PCB prototype',
+            caption: 'SmartLight PCB verified under hardware/software test procedure',
           },
         ],
       },
@@ -985,7 +1129,7 @@ const RAW_AC_FICHES_EN: Record<
       'Identify the tests and measurements required to validate system operation',
     levelLabel: 'Verify · Level 2',
     justification:
-      'Clear progression across two major Naval Group missions: first defining a power-analyzer test protocol on the SSN Rubis Force Converter Group (50%, 64 kVA limit), then achieving 100% mastery validating thermal heating cycles on the FDI regulation bench.',
+      'Clear progression across Naval Group field missions: defining a power-analyzer protocol on the SSN Rubis GCF (50%, 64 kVA limit), post-repair verification tests on the CMT Andromède engine-notch board (80%), and 100% mastery validating heating cycles on the FDI regulation bench.',
     improvementAxes: [
       'Refine analysis of motor frequency variation on Force Converter Groups (GCF).',
       'Secure the heating element on a dedicated heat-resistant mount (FDI Bench).',
@@ -1009,8 +1153,25 @@ const RAW_AC_FICHES_EN: Record<
         ],
       },
       {
+        id: 'trace-ac2201-cmt',
+        label: 'Trace 2 · Naval Group — CMT Andromède Engine-Notch Board Tests (80%)',
+        context: 'Naval Group · Post-repair verification on CMT Andromède',
+        score: 80,
+        description:
+          'Identified and executed continuity, insulation and mechanical retention checks on the engine-notch measurement PCB and terminal block following corrective repair.',
+        improvementAxis:
+          'Log all pre- and post-installation measurements systematically.',
+        images: [
+          {
+            src: './images/preuves/cmt-carte-electronique-cran-moteur.png',
+            alt: 'Tested CMT Andromède engine-notch PCB',
+            caption: 'Verification testing after terminal block refurbishment (CMT Andromède)',
+          },
+        ],
+      },
+      {
         id: 'trace-ac2201-fdi',
-        label: 'Trace 2 · Naval Group — FDI Regulation Bench (100%)',
+        label: 'Trace 3 · Naval Group — FDI Regulation Bench (100%)',
         context: 'Naval Group · FDI Temperature Regulation Bench Prototype',
         score: 100,
         description:
@@ -1038,7 +1199,7 @@ const RAW_AC_FICHES_EN: Record<
     ],
   },
   'AC22.02': {
-    title: 'Develop and execute a test procedure to validate system compliance',
+    title: 'Certify the operation of new industrial equipment',
     levelLabel: 'Verify · Level 2',
     justification:
       'Created and executed qualification protocols over heating cycles on the FDI bench (drift check, thermal safety, test connectors) and verified electrical quantities under load on the 3 kW PV array.',
@@ -1247,6 +1408,178 @@ const RAW_AC_FICHES_EN: Record<
             caption: 'Operational Shelly EM web UI post-commissioning',
           },
         ],
+      },
+    ],
+  },
+  'AC31.03': {
+    title: 'Write a complete design engineering dossier',
+    levelLabel: 'Design · Level 3',
+    justification:
+      'Designed and built a Python AIS track simulator/generator for OpenCPN (receiving and decoding real AIS frames from an antenna-connected receiver, encoding PGN frames field-by-field, interactive map placement UI and classroom LAN broadcast without illegal RF transmission), backed by a design dossier and Linux installation guide.',
+    improvementAxes: [
+      'Attach screenshots of the interactive OpenCPN chart, Python generator UI and Linux installation guide.',
+      'Extend the design dossier with multi-target load testing documentation.',
+    ],
+    traces: [
+      {
+        id: 'trace-ac3103-1',
+        label: 'R5.AII · OpenCPN AIS Track Simulator & PGN Generator',
+        context: 'R5.AII Advanced Networks & Supervision · IUT of Toulon',
+        score: 90,
+        description:
+          'Built a full Python pipeline decoding live AIS frames and encoding synthetic PGN tracks into OpenCPN via an interactive coordinate map and LAN broadcast module, documented with a design dossier and Linux setup guide.',
+        improvementAxis:
+          'Add screenshots of the interactive Python tool and OpenCPN simulation.',
+        images: [],
+      },
+    ],
+  },
+  'AC32.01': {
+    title: 'Evaluate the root cause of a malfunction',
+    levelLabel: 'Verify · Level 3',
+    justification:
+      'During workshop inspection of an X650 PSU backplane power/switch module (Suffren-class SSN) showing a Solid Red fault LED (FAN_FAULT / OTP), acoustic symptoms (abnormal noise on both cooling fans), live electrical tests (nominal fan supply rail voltage paired with abnormally high ammeter current draw) and off-power mechanical inspection (fouled, seized fans) conclusively isolated the root cause.',
+    improvementAxes: [
+      'Include a reference nominal fan current baseline in the workshop inspection sheet.',
+    ],
+    traces: [
+      {
+        id: 'trace-ac3201-1',
+        label: 'Naval Group — Root-Cause Analysis on X650 PSU (SSN Suffren)',
+        context: 'Naval Group · Platform Systems Electronics Workshop',
+        score: 100,
+        description:
+          'Correlated the Solid Red LED condition (FAN_FAULT) with nominal fan rail voltage, elevated ammeter current draw on both cooling fans and mechanical seizure upon inspection.',
+        improvementAxis:
+          'Record exact measured vs nominal fan current in the fault report.',
+        images: [
+          {
+            src: './images/preuves/x650-psu-module.png',
+            alt: 'X650 PSU backplane power/switch module',
+            caption: 'Backplane-mounted X650 PSU power/switch module',
+            fit: 'contain',
+          },
+          {
+            src: './images/preuves/x650-psu-led-status.png',
+            alt: 'Manufacturer X650 PSU LED condition table',
+            caption: 'LED condition chart: Solid Red (FAN_FAULT) → nominal (Solid Green)',
+            fit: 'contain',
+          },
+        ],
+      },
+    ],
+  },
+  'AC32.02': {
+    title: 'Propose a corrective solution to a malfunction',
+    levelLabel: 'Verify · Level 3',
+    justification:
+      'Following root-cause confirmation of seized, over-current cooling fans inside the X650 PSU module, replaced both fan assemblies, cleaned internal ducts and ran live bench testing confirming fault clearance and Solid Green status (+3V3SB-ON, +12VOUT-ON).',
+    improvementAxes: [
+      'Schedule periodic airflow/dust checks during preventive cabinet inspections.',
+    ],
+    traces: [
+      {
+        id: 'trace-ac3202-1',
+        label: 'Naval Group — Fan Replacement & Validation on X650 PSU',
+        context: 'Naval Group · Platform Systems Electronics Workshop',
+        score: 100,
+        description:
+          'Replaced both defective cooling fans inside the X650 PSU and validated live power-up: cleared the FAN_FAULT Solid Red condition and restored nominal Solid Green indication.',
+        improvementAxis:
+          'Log replacement fan manufacturer part numbers on the repair ticket.',
+        images: [
+          {
+            src: './images/preuves/x650-psu-module.png',
+            alt: 'Restored X650 PSU module',
+            caption: 'Restored X650 PSU module after dual cooling fan replacement',
+            fit: 'contain',
+          },
+          {
+            src: './images/preuves/x650-psu-led-status.png',
+            alt: 'X650 PSU LED status table verifying Solid Green',
+            caption: 'Confirmed nominal +3V3SB-ON, +12VOUT-ON state (Solid Green)',
+            fit: 'contain',
+          },
+        ],
+      },
+    ],
+  },
+  'AC32.03': {
+    title: 'Produce a test procedure to validate system compliance',
+    levelLabel: 'Verify · Level 3',
+    justification:
+      'Drafted and executed the complete workshop commissioning and acceptance test procedure for a new ABB ACS355 AC drive intended for motor control aboard a Suffren-class SSN: delta 3-phase motor bench wiring, DI switches and AI1 0–10 V speed potentiometer, motor nameplate entry via keypad, and full verification of start, direction reversal and acceleration/deceleration ramps before unwiring and onboard certification.',
+    improvementAxes: [
+      'Formalize a structured acceptance sheet logging motor current and ramp times for every drive unit.',
+    ],
+    traces: [
+      {
+        id: 'trace-ac3203-1',
+        label: 'Naval Group — ABB ACS355 Commissioning & Test Procedure',
+        context: 'Naval Group · Pre-installation Drive Test Bench (SSN Suffren)',
+        score: 75,
+        description:
+          'Wired the drive per manual (delta 3-phase motor, DI1–DI4 logic switches, AI1 0–10 V analog setpoint), entered nameplate ratings and validated start, reversal and ramp profiles before certifying onboard compliance.',
+        improvementAxis:
+          'Attach a tabulated log of programmed drive parameters and loaded current readings.',
+        images: [
+          {
+            src: './images/preuves/acs355-raccordement-3d.png',
+            alt: '3D power and control wiring view of ABB ACS355',
+            caption: 'Power wiring, EMC clamp and control terminal connections on ABB ACS355',
+            fit: 'contain',
+          },
+          {
+            src: './images/preuves/acs355-schema-cablage.png',
+            alt: 'Official ABB ACS355 I/O and power schematic',
+            caption: 'Official wiring schematic: 3-phase input, motor output, DI switches and AI1 analog input',
+            fit: 'contain',
+          },
+        ],
+      },
+    ],
+  },
+  'AC34.01': {
+    title: 'Plan installation and commissioning of new equipment',
+    levelLabel: 'Integrate · Level 2',
+    justification:
+      'Planned hardware deployment and commissioning of a 2-axis Cartesian robot on a Schneider Electric industrial cell (Modicon M340 PLC, dual Lexium 32 servo drives over CANopen, Harmony HMIGTO4310 over Modbus RTU RS485): safety/power wiring verification (E-Stop, inductive limits, isolated output groups), CANopen node addressing and M340 data-exchange table allocation (%M50–%M60, %MW200–%MW208) prior to energizing axes.',
+    improvementAxes: [
+      'Finalize self-assessment percentage and attach photographs of the wired Cartesian robot cell.',
+    ],
+    traces: [
+      {
+        id: 'trace-ac3401-1',
+        label: 'SAÉ 5.01 — Cartesian Robot Deployment Planning (M340 / LXM32)',
+        context: 'SAÉ 5.01 · IUT of Toulon (Modicon M340 + CANopen + RS485)',
+        score: null,
+        description:
+          'Pre-power inspection of safety/power wiring, M340 rack hardware configuration (BMXP3420102, BMXDDI1602, BMXDRA1605, BMXNOC0401.2), LXM32 CANopen node setup and Modbus RTU exchange table mapping.',
+        improvementAxis:
+          'Add field photo of the wired Cartesian robot cell.',
+        images: [],
+      },
+    ],
+  },
+  'AC34.02': {
+    title: 'Produce a system installation and commissioning procedure',
+    levelLabel: 'Integrate · Level 2',
+    justification:
+      'Authored a reproducible installation, multi-protocol networking (CANopen + Modbus RTU RS485 at 19,200 baud even parity) and acceptance procedure for the 2-axis Cartesian robot (EcoStruxure Control Expert & Vijeo Designer): safety interlocks, Manual/Auto mutual locking, software limits (X ∈ [0 ; 520,000], Y ∈ [0 ; 325,000]), HOMING calibration, mechanical repeatability verification (± 0.05–0.1 mm) and zero-fault HMI acceptance.',
+    improvementAxes: [
+      'Set final self-assessment percentage and add photos of the Harmony HMI and active 2-axis bench.',
+    ],
+    traces: [
+      {
+        id: 'trace-ac3402-1',
+        label: 'SAÉ 5.01 — Multi-Protocol Commissioning & Acceptance Procedure',
+        context: 'SAÉ 5.01 · EcoStruxure Control Expert & Vijeo Designer',
+        score: null,
+        description:
+          'Structured 3-step procedure (CANopen/RS485 bus deployment, IEC61131 M340 ↔ HMIGTO4310 table alignment, safety/HOMING/closed-loop repeatability trials within ± 0.05–0.1 mm) enabling error-free redeployment by any operator.',
+        improvementAxis:
+          'Add photos of the Harmony HMI panel and 2-axis cell.',
+        images: [],
       },
     ],
   },

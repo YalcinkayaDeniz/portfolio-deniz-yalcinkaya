@@ -152,6 +152,21 @@ export function getLocalizedProjectsForAc(
   return rawProjects.map((p) => localizeProject(p, lang));
 }
 
+function getLocalizedAllCompetenceBlocks(lang: Language): CompetenceBlock[] {
+  const validated = COMPETENCE_BLOCKS.map((b) => localizeCompetenceBlock(b, lang));
+  const but3 = getLocalizedBut3Blocks(lang).map((b) => ({
+    id: b.id,
+    competence: b.competence,
+    levelNumber: b.levelNumber,
+    butLevel: 'BUT3' as const,
+    title: b.title,
+    subtitle: b.subtitle,
+    evalRange: lang === 'en' ? 'BUT 3 · In progress' : 'BUT 3 · En cours',
+    acCodes: b.acTargets.map((target) => target.code),
+  }));
+  return [...validated, ...but3];
+}
+
 export function getLocalizedCompetenceBlocksForAcCodes(
   acCodes: string[],
   lang: Language
@@ -163,8 +178,8 @@ export function getLocalizedCompetenceBlocksForAcCodes(
       matchedBlockIds.add(ac.blockId);
     }
   }
-  return COMPETENCE_BLOCKS.filter((b) => matchedBlockIds.has(b.id)).map((b) =>
-    localizeCompetenceBlock(b, lang)
+  return getLocalizedAllCompetenceBlocks(lang).filter((b) =>
+    matchedBlockIds.has(b.id)
   );
 }
 
@@ -190,8 +205,8 @@ export function getLocalizedCompetenceBlocksForProject(
       })();
 
   const matchedIds = new Set(acs.map((ac) => ac.blockId));
-  return COMPETENCE_BLOCKS.filter((b) => matchedIds.has(b.id)).map((b) =>
-    localizeCompetenceBlock(b, lang)
+  return getLocalizedAllCompetenceBlocks(lang).filter((b) =>
+    matchedIds.has(b.id)
   );
 }
 
@@ -199,7 +214,9 @@ export function getLocalizedProjectsForCompetenceBlock(
   blockId: string,
   lang: Language
 ): Project[] {
-  const block = COMPETENCE_BLOCKS.find((b) => b.id === blockId);
+  const block = getLocalizedAllCompetenceBlocks(lang).find(
+    (b) => b.id === blockId
+  );
   if (!block) return [];
   const seen = new Set<string>();
   const result: Project[] = [];

@@ -83,7 +83,11 @@ export const ExpandableProjectCard: React.FC<ExpandableProjectCardProps> = ({
           src={project.coverImage}
           alt={project.title}
           loading="lazy"
-          className="sl-bg"
+          className={`sl-bg ${
+            project.gallery[0]?.fit === 'contain'
+              ? '!object-contain bg-white/95 p-6'
+              : ''
+          }`}
         />
       ) : (
         <div

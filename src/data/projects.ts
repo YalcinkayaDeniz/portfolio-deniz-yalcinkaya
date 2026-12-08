@@ -47,7 +47,7 @@ const RAW_PROJECTS: Project[] = [
         caption: 'Dossier de fabrication et fichiers Gerber exportés (Concevoir · Niv. 1)',
       },
     ],
-    acCodes: ['AC11.01', 'AC11.02', 'AC11.03'],
+    acCodes: ['AC11.01', 'AC11.02', 'AC11.03', 'AC12.01'],
     tools: ['KiCad / PCB', 'SysML', 'ESP32 / Arduino', 'C / C++'],
   },
   {
@@ -393,7 +393,7 @@ const RAW_PROJECTS: Project[] = [
           'Fabrication du banc d’essai pompes hydrauliques de stabilisation FLF (vue 2)',
       },
     ],
-    acCodes: ['AC23.01', 'AC23.02', 'AC23.03'],
+    acCodes: ['AC23.01', 'AC23.02', 'AC23.03', 'AC22.01'],
     tools: ['LCR / Analyseur de puissance', 'KiCad / PCB', 'Automates'],
     hasSchematic: 'ac2303',
   },
@@ -496,6 +496,167 @@ const RAW_PROJECTS: Project[] = [
     tools: ['Shelly EM'],
     synergyProjectIds: ['perso-afficheur-esp32'],
     hasSchematic: 'solar-synergy',
+  },
+  // ================================================================
+  // PROJETS BUT 3 (UNIVERSITAIRES & NAVAL GROUP · 2026–2027)
+  // ================================================================
+  {
+    id: 'sae-ais-opencpn',
+    indexLabel: '11',
+    title: 'R5.AII · Réseaux & Supervision avancés — Simulateur de pistes AIS',
+    subtitle: 'IUT de Toulon · R5.AII · BUT 3',
+    category: 'sae',
+    tag: 'SAÉ BUT 3 · Réseaux & Python',
+    year: '2026',
+    summary:
+      'Développement en Python d’un programme capable de décoder des trames AIS réelles captées par antenne, de construire des trames PGN synthétiques via une carte interactive et de diffuser des pistes simulées sur OpenCPN en broadcast local.',
+    context:
+      "Dans le cadre de la ressource R5.AII (Réseaux & Supervision avancés) de BUT 3 GEII, l'objectif était de concevoir un outil de simulation maritime permettant d'injecter des cibles virtuelles sur OpenCPN tout en respectant strictement la réglementation radio (aucune émission hertzienne).",
+    realization: [
+      'Décodage en Python de trames AIS réelles issues d’un récepteur AIS relié à une antenne afin de comprendre la structure exacte des messages maritimes.',
+      'Développement d’un générateur de trames PGN décomposant chaque champ utile (MMSI, position, cap, vitesse, nom du navire) à partir d’une interface graphique.',
+      'Création d’une visualisation et d’une carte interactive pour placer le point d’apparition du navire simulé, puis diffusion en broadcast sur le réseau local de la salle vers OpenCPN, accompagnée d’un dossier de conception et d’un guide d’installation sous Linux.',
+    ],
+    proofsHighlights: [
+      'Décodeur & générateur Python de trames AIS / PGN couplés à OpenCPN',
+      'Interface de saisie avec carte interactive et diffusion broadcast sur LAN pédagogique',
+      'Dossier de conception complet et guide d’installation Linux (AC31.03)',
+    ],
+    metrics: [
+      { label: 'Langage / SIG', value: 'Python + OpenCPN' },
+      { label: 'Protocole', value: 'Trames AIS / PGN' },
+      { label: 'Compétence', value: 'Concevoir · Niv. 3' },
+    ],
+    coverImage: '',
+    gallery: [],
+    acCodes: ['AC31.03'],
+    tools: ['Python · Réseaux & AIS'],
+  },
+  {
+    id: 'naval-x650-psu',
+    indexLabel: '12',
+    title: 'Diagnostic & Remise en État Alimentation X650 PSU (SNA Suffren)',
+    subtitle: 'Naval Group · Atelier Électronique · BUT 3',
+    category: 'naval',
+    tag: 'Naval Group · Maintenance & Expertise',
+    year: '2026',
+    summary:
+      "Expertise en atelier d'un module d'alimentation/commutateur X650 PSU destiné aux armoires de SNA type Suffren présentant un voyant rouge fixe (FAN_FAULT) : identification de la cause racine par mesures électriques et remise en conformité.",
+    context:
+      "Arrivé en atelier pour visite suite à un signalement de défaut voyant rouge fixe (Solid Red), ce module rackable sur connecteur fond de panier alimente des équipements embarqués à bord de Sous-marins Nucléaires d'Attaque de type Suffren.",
+    realization: [
+      'Analyse initiale des indices : voyant rouge fixe (correspondant à FAN_FAULT / OTP sur la documentation technique) accompagné d’un bruit anormal provenant des deux ventilateurs de refroidissement.',
+      'Démontage du module et contrôles sous tension : vérification de la conformité de la tension de sortie alimentant les ventilateurs, suivie d’une mesure à l’ampèremètre révélant un courant absorbé anormalement élevé sur les deux unités.',
+      'Confirmation mécanique hors tension (ventilateurs encrassés et grippés), puis remplacement des deux ventilateurs et essai sous tension validant la disparition du défaut et le passage au voyant vert fixe (Solid Green).',
+    ],
+    proofsHighlights: [
+      'Mesure tension + ampèremètre confirmant la surintensité des 2 ventilateurs (AC32.01)',
+      'Remplacement des 2 ventilateurs et retour à l’état nominal Solid Green (AC32.02)',
+      'Table constructeur des codes LED X650 PSU exploitée pour la levée de doute',
+    ],
+    metrics: [
+      { label: 'Programme', value: 'SNA type Suffren' },
+      { label: 'Défaut résolu', value: 'FAN_FAULT → Solid Green' },
+      { label: 'Compétences', value: 'Vérifier · Niv. 3' },
+    ],
+    coverImage: './images/preuves/x650-psu-module.png',
+    gallery: [
+      {
+        src: './images/preuves/x650-psu-module.png',
+        alt: 'Module alimentation/commutateur X650 PSU (SNA type Suffren)',
+        caption:
+          'Module alimentation/commutateur X650 PSU à intégration rapide sur fond de panier',
+        fit: 'contain',
+      },
+      {
+        src: './images/preuves/x650-psu-led-status.png',
+        alt: 'Table constructeur Condition / LED Status du module X650 PSU',
+        caption:
+          'Tableau constructeur des états LED : diagnostic Solid Red (FAN_FAULT) → Solid Green',
+        fit: 'contain',
+      },
+    ],
+    acCodes: ['AC32.01', 'AC32.02'],
+    tools: ['LCR / Analyseur de puissance'],
+  },
+  {
+    id: 'naval-acs355-variateur',
+    indexLabel: '13',
+    title: 'Mise en Service & Qualification Variateur ABB ACS355 (SNA Suffren)',
+    subtitle: 'Naval Group · Banc d’essai variateur · BUT 3',
+    category: 'naval',
+    tag: 'Naval Group · Essais & Conformité',
+    year: '2026',
+    summary:
+      "Câblage sur banc d'essai, paramétrage moteur et qualification fonctionnelle complète d'un convertisseur de fréquence ABB ACS355 avant son installation à bord d'un SNA type Suffren.",
+    context:
+      "Dans le cadre de la préparation d'un convertisseur de fréquence neuf destiné à la commande d'un moteur électrique embarqué sur SNA type Suffren, chaque variateur doit subir une mise en service et une recette atelier conformes à la documentation constructeur avant montage à bord.",
+    realization: [
+      'Câblage d’essai suivant le schéma officiel : raccordement d’un moteur triphasé en couplage triangle, simulation des entrées logiques TOR (DI) par interrupteurs et de la consigne analogique 0–10 V (AI1) par potentiomètre de réglage de vitesse.',
+      'Mise sous tension, paramétrage via la micro-console embarquée et saisie des grandeurs nominales relevées sur la plaque signalétique du moteur triphasé.',
+      'Exécution des essais de validation : démarrage par premier interrupteur, inversion du sens de rotation et déclenchement des rampes d’accélération/décélération sur les autres entrées avant décâblage et certification pour emploi à bord.',
+    ],
+    proofsHighlights: [
+      'Câblage d’essai moteur triangle + simulation entrées TOR & analogique 0–10 V',
+      'Paramétrage plaque signalétique moteur, sens de rotation et rampes d’accélération/décélération',
+      'Validation de conformité avant installation à bord (AC32.03)',
+    ],
+    metrics: [
+      { label: 'Variateur', value: 'ABB ACS355 (Triphasé)' },
+      { label: 'Programme', value: 'SNA type Suffren' },
+      { label: 'Compétence', value: 'Vérifier · Niv. 3' },
+    ],
+    coverImage: './images/preuves/acs355-raccordement-3d.png',
+    gallery: [
+      {
+        src: './images/preuves/acs355-raccordement-3d.png',
+        alt: 'Schéma 3D de raccordement puissance et commande du variateur ABB ACS355',
+        caption:
+          'Raccordement puissance, étrier blindage CEM et bornier de commande du variateur ABB ACS355',
+        fit: 'contain',
+      },
+      {
+        src: './images/preuves/acs355-schema-cablage.png',
+        alt: 'Schéma électrique des bornes d’entrées/sorties et puissance ABB ACS355',
+        caption:
+          'Schéma technique officiel des entrées logiques (DI1–DI5), analogiques (AI1) et sortie moteur triphasée',
+        fit: 'contain',
+      },
+    ],
+    acCodes: ['AC32.03'],
+    tools: ['Automates', 'LCR / Analyseur de puissance'],
+  },
+  {
+    id: 'sae-robot-cartesien',
+    indexLabel: '14',
+    title: 'SAÉ 5.01 · Robot Cartésien 2 Axes (M340, CANopen & IHM Modbus)',
+    subtitle: 'IUT de Toulon · SAÉ 5.01 · BUT 3',
+    category: 'sae',
+    tag: 'SAÉ BUT 3 · Automatisme & Motion',
+    year: '2026',
+    summary:
+      'Conception, programmation sous EcoStruxure Control Expert et mise en service complète d’un robot cartésien 2 axes (Schneider Modicon M340, servovariateurs Lexium 32 en CANopen et pupitre Harmony HMIGTO4310 en Modbus RTU RS485).',
+    context:
+      "Projet d'intégration d'automatisme industriel de BUT 3 GEII (SAÉ 5.01) visant à rendre opérationnelle une cellule robotisée 2 axes entraînée par courroies crantées en modes Manuel et Automatique tout en produisant une procédure reproductible d'installation et de recette.",
+    realization: [
+      'Déploiement matériel & bus de terrain (AC34.01) : contrôle du câblage puissance/sécurité (Arrêt d’Urgence, fins de course inductifs, verrouillages par groupes isolés), configuration du rack M340 (BMXXBP0800, BMXCPS2000, BMXP3420102, BMXDDI1602, BMXDRA1605, BMXNOC0401.2), paramétrage des nœuds CANopen LXM32 et liaison RS485 (COM2 IHM ↔ port Modbus CPU).',
+      'Structuration & adressage des échanges : allocation de la table M340 (%M50–%M60 en EBOOL pour modes/états ; %MW200–%MW208 alignés en DINT/UDINT pour consignes et positions réelles) et configuration du pilote Modbus maître sous Vijeo Designer (syntaxe IEC61131, alignement 32 bits).',
+      'Protocoles d’essais & procédure reproductible (AC34.02) : validation des sécurités, verrouillage Manuel/Auto, bornage logiciel (X ∈ [0 ; 520 000], Y ∈ [0 ; 325 000]), calibration HOMING, contrôle de répétabilité (± 0,05 à 0,1 mm) et recette IHM sans défaut de trame RS485.',
+    ],
+    proofsHighlights: [
+      'Automate Modicon M340 (EcoStruxure Control Expert) + 2 axes Lexium 32 sur CANopen (MC_Power, MC_Home, MC_MoveAbsolute)',
+      'Pupitre Harmony HMIGTO4310 (Vijeo Designer) dialoguant en Modbus RTU RS485 (19 200 bauds, parité paire)',
+      'Répétabilité validée (± 0,05 à 0,1 mm) et procédure complète d’installation/recette rédigée',
+    ],
+    metrics: [
+      { label: 'Automate / Motion', value: 'M340 + Lexium 32' },
+      { label: 'Bus de terrain', value: 'CANopen + RS485' },
+      { label: 'Répétabilité', value: '± 0,05 à 0,1 mm' },
+    ],
+    coverImage: '',
+    gallery: [],
+    acCodes: ['AC34.01', 'AC34.02'],
+    tools: ['EcoStruxure Control Expert', 'Automates', 'Vijeo Designer · IHM'],
   },
 ];
 

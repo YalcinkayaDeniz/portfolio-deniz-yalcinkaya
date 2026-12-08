@@ -150,13 +150,13 @@ export const CompetencesPage: React.FC<CompetencesPageProps> = ({
     [selectedTool, lang]
   );
 
-  const toolBut3Blocks = useMemo(
-    () =>
-      selectedTool?.but3BlockIds?.length
-        ? but3Blocks.filter((b) => selectedTool.but3BlockIds!.includes(b.id))
-        : [],
-    [selectedTool, but3Blocks]
-  );
+  const toolBut3Blocks = useMemo(() => {
+    if (!selectedTool?.but3BlockIds?.length) return [];
+    const existingIds = new Set(toolCompetences.map((b) => b.id));
+    return but3Blocks.filter(
+      (b) => selectedTool.but3BlockIds!.includes(b.id) && !existingIds.has(b.id)
+    );
+  }, [selectedTool, but3Blocks, toolCompetences]);
 
   useEffect(() => {
     if (!activeBlockId) {
@@ -180,11 +180,17 @@ export const CompetencesPage: React.FC<CompetencesPageProps> = ({
 
   const competenceStats = useMemo(() => {
     return COMPETENCE_META.map((meta) => {
-      const acs = acFiches.filter((ac) => ac.competenceName === meta.name);
+      const validatedAcs = acFiches.filter(
+        (ac) => ac.competenceName === meta.name && ac.status === 'validated'
+      );
+      const scored = validatedAcs.filter(
+        (ac): ac is typeof ac & { evaluation: number } => ac.evaluation !== null
+      );
       const avg =
-        acs.length > 0
+        scored.length > 0
           ? Math.round(
-              acs.reduce((acc, item) => acc + item.evaluation, 0) / acs.length
+              scored.reduce((acc, item) => acc + item.evaluation, 0) /
+                scored.length
             )
           : 0;
       const but3Count =
@@ -195,7 +201,7 @@ export const CompetencesPage: React.FC<CompetencesPageProps> = ({
         displayName: getCompetenceDisplayName(meta.name, lang),
         tagline: lang === 'en' ? meta.taglineEn : meta.taglineFr,
         but3Target: lang === 'en' ? meta.but3TargetEn : meta.but3TargetFr,
-        validatedCount: acs.length,
+        validatedCount: validatedAcs.length,
         avgScore: avg,
         but3Count,
       };
@@ -774,10 +780,15 @@ export const CompetencesPage: React.FC<CompetencesPageProps> = ({
                   {filteredBut3Blocks.map((block) => {
                     const blockNumber =
                       6 + but3Blocks.findIndex((b) => b.id === block.id) + 1;
+                    const blockProjects = getLocalizedProjectsForCompetenceBlock(
+                      block.id,
+                      lang
+                    );
                     return (
                       <article
                         key={block.id}
-                        className="but3-dashed flex flex-col justify-between gap-4 rounded-3xl p-5 sm:p-6"
+                        id={`block-${block.id}`}
+                        className="but3-dashed scroll-mt-28 flex flex-col justify-between gap-4 rounded-3xl p-5 sm:p-6"
                       >
                         <div>
                           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -801,26 +812,110 @@ export const CompetencesPage: React.FC<CompetencesPageProps> = ({
                           <p className="mt-1 text-xs leading-relaxed text-[#bcb6ad]">
                             {block.subtitle}
                           </p>
-                          <p className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-black/30 px-3 py-1 text-[11px] text-[#928b81]">
-                            <Clock className="h-3 w-3" aria-hidden="true" />
-                            <span>{t.but3ProjectsSoon}</span>
-                          </p>
+
+                          {blockProjects.length > 0 ? (
+                            <div className="mt-3 rounded-2xl border border-white/10 bg-black/25 p-3">
+                              <p className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#e2c08a]">
+                                <Layers className="h-3 w-3" aria-hidden="true" />
+                                <span>
+                                  {t.but3AttachedProjectsLabel} (
+                                  {blockProjects.length})
+                                </span>
+                              </p>
+                              <div className="flex flex-wrap gap-1.5">
+                                {blockProjects.map((project) => (
+                                  <button
+                                    key={project.id}
+                                    type="button"
+                                    onClick={() => onSelectProject(project.id)}
+                                    className="group inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-2.5 py-1 text-[11px] text-white transition-colors hover:border-[#e2c08a] hover:bg-white/[0.08]"
+                                  >
+                                    <span
+                                      className={`rounded-full border px-1.5 py-0.5 text-[9px] font-medium uppercase ${getShortCategoryBadgeClass(
+                                        project.category
+                                      )}`}
+                                    >
+                                      {getCategoryLabel(
+                                        project.category,
+                                        lang,
+                                        'short'
+                                      )}
+                                    </span>
+                                    <span className="max-w-[190px] truncate font-medium group-hover:text-[#e2c08a]">
+                                      {project.indexLabel} · {project.title}
+                                    </span>
+                                    <ArrowUpRight
+                                      className="h-3 w-3 text-[#bcb6ad] group-hover:text-[#e2c08a]"
+                                      aria-hidden="true"
+                                    />
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+                          ) : (
+                            <p className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-black/30 px-3 py-1 text-[11px] text-[#928b81]">
+                              <Clock className="h-3 w-3" aria-hidden="true" />
+                              <span>{t.but3ProjectsSoon}</span>
+                            </p>
+                          )}
                         </div>
 
                         <ul className="space-y-2.5 border-t border-white/10 pt-4">
-                          {block.acTargets.map((target) => (
-                            <li
-                              key={target.code}
-                              className="flex items-start gap-3 rounded-2xl border border-dashed border-white/15 bg-black/25 px-3.5 py-2.5"
-                            >
-                              <span className="shrink-0 rounded-full border border-[#bcb6ad]/35 bg-white/[0.04] px-2.5 py-0.5 font-display text-[11px] font-medium text-[#bcb6ad]">
-                                {target.code}
-                              </span>
-                              <span className="text-xs leading-relaxed text-[#bcb6ad]">
-                                {target.title}
-                              </span>
-                            </li>
-                          ))}
+                          {block.acTargets.map((target) => {
+                            const matchedAc = acFiches.find(
+                              (a) => a.code === target.code
+                            );
+                            if (matchedAc) {
+                              return (
+                                <li key={target.code}>
+                                  <button
+                                    type="button"
+                                    onClick={() => onSelectAc(target.code)}
+                                    className="group flex w-full flex-col gap-2 rounded-2xl border border-[#e2c08a]/35 bg-black/35 px-3.5 py-3 text-left transition-colors hover:border-[#e2c08a] hover:bg-white/[0.06]"
+                                  >
+                                    <div className="flex w-full items-center justify-between gap-2">
+                                      <span className="rounded-full border border-[#e2c08a]/50 bg-[#d57a2a]/20 px-2.5 py-0.5 font-display text-[11px] font-semibold text-[#e2c08a]">
+                                        {target.code}
+                                      </span>
+                                      <span className="font-display text-xs font-semibold text-[#e2c08a]">
+                                        {matchedAc.evaluationDisplay}
+                                      </span>
+                                    </div>
+                                    <span className="text-xs leading-relaxed text-white/90 group-hover:text-white">
+                                      {target.title}
+                                    </span>
+                                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#e2c08a]">
+                                      <span>
+                                        {t.openAcSheet} {target.code}
+                                      </span>
+                                      <ArrowUpRight
+                                        className="h-3 w-3"
+                                        aria-hidden="true"
+                                      />
+                                    </span>
+                                  </button>
+                                </li>
+                              );
+                            }
+                            return (
+                              <li
+                                key={target.code}
+                                className="flex items-start justify-between gap-3 rounded-2xl border border-dashed border-white/15 bg-black/25 px-3.5 py-2.5"
+                              >
+                                <div className="flex items-start gap-3">
+                                  <span className="shrink-0 rounded-full border border-[#bcb6ad]/35 bg-white/[0.04] px-2.5 py-0.5 font-display text-[11px] font-medium text-[#bcb6ad]">
+                                    {target.code}
+                                  </span>
+                                  <span className="text-xs leading-relaxed text-[#bcb6ad]">
+                                    {target.title}
+                                  </span>
+                                </div>
+                                <span className="shrink-0 text-[10px] uppercase tracking-wider text-[#928b81]">
+                                  {t.but3AcPending}
+                                </span>
+                              </li>
+                            );
+                          })}
                         </ul>
                       </article>
                     );

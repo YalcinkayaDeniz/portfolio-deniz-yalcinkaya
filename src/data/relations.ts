@@ -1,12 +1,33 @@
-import { AC_FICHES, COMPETENCE_BLOCKS } from './competences';
+import { AC_FICHES, BUT3_BLOCKS, COMPETENCE_BLOCKS } from './competences';
 import { TOOL_TAGS } from './profile';
 import { PROJECTS } from './projects';
 import type {
   AcFiche,
+  But3CompetenceBlock,
   CompetenceBlock,
   Project,
   ToolTag,
 } from '../types/portfolio';
+
+function but3ToCompetenceBlock(block: But3CompetenceBlock): CompetenceBlock {
+  return {
+    id: block.id,
+    competence: block.competence,
+    levelNumber: block.levelNumber,
+    butLevel: 'BUT3',
+    title: block.title,
+    subtitle: block.subtitle,
+    evalRange: 'BUT 3 · En cours',
+    acCodes: block.acTargets.map((target) => target.code),
+  };
+}
+
+export function getAllCompetenceBlocks(): CompetenceBlock[] {
+  return [
+    ...COMPETENCE_BLOCKS,
+    ...BUT3_BLOCKS.map(but3ToCompetenceBlock),
+  ];
+}
 
 export function getProjectById(id: string): Project | undefined {
   return PROJECTS.find((project) => project.id === id);
@@ -91,7 +112,7 @@ export function getAcsForTool(toolIdOrLabel: string): AcFiche[] {
 export function getCompetenceBlockById(
   blockId: string
 ): CompetenceBlock | undefined {
-  return COMPETENCE_BLOCKS.find((block) => block.id === blockId);
+  return getAllCompetenceBlocks().find((block) => block.id === blockId);
 }
 
 export function getCompetenceBlocksForAcCodes(
@@ -104,7 +125,9 @@ export function getCompetenceBlocksForAcCodes(
       matchedBlockIds.add(ac.blockId);
     }
   }
-  return COMPETENCE_BLOCKS.filter((block) => matchedBlockIds.has(block.id));
+  return getAllCompetenceBlocks().filter((block) =>
+    matchedBlockIds.has(block.id)
+  );
 }
 
 export function getCompetenceBlocksForProject(
@@ -112,7 +135,9 @@ export function getCompetenceBlocksForProject(
 ): CompetenceBlock[] {
   const acs = getAcsForProject(projectId);
   const matchedBlockIds = new Set(acs.map((ac) => ac.blockId));
-  return COMPETENCE_BLOCKS.filter((block) => matchedBlockIds.has(block.id));
+  return getAllCompetenceBlocks().filter((block) =>
+    matchedBlockIds.has(block.id)
+  );
 }
 
 export function getProjectsForCompetenceBlock(blockId: string): Project[] {

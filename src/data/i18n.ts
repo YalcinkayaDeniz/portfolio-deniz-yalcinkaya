@@ -125,6 +125,8 @@ export interface UiDictionary {
     enlarge: string;
     noPhotoTitle: string;
     noPhotoDesc: string;
+    photoSlotTitle: string;
+    photoSlotDesc: string;
     ctxEyebrow: string;
     ctxTitle: string;
     operationalSummary: string;
@@ -194,6 +196,8 @@ export interface UiDictionary {
     but3InProgress: string;
     targetLevelPrefix: string;
     but3ProjectsSoon: string;
+    but3AttachedProjectsLabel: string;
+    but3AcPending: string;
     case02Eyebrow: string;
     case02Title: string;
     case02Desc: string;
@@ -212,6 +216,8 @@ export interface UiDictionary {
     backToSkills: string;
     skillsBreadcrumb: string;
     validatedSuffix: string;
+    inProgressSuffix: string;
+    evalPending: string;
     acquiredEval: string;
     iutConformity: string;
     bloc01Eyebrow: string;
@@ -220,6 +226,8 @@ export interface UiDictionary {
     traceLabel: string;
     scoreTraceLabel: string;
     zoomProofPrefix: string;
+    photoSlotTitle: string;
+    photoSlotDesc: string;
     axisOnTrace: string;
     bloc02Eyebrow: string;
     bloc02Title: string;
@@ -504,7 +512,10 @@ export const UI_TEXT: Record<Language, UiDictionary> = {
       enlarge: 'Agrandir',
       noPhotoTitle: 'Fiche technique & schéma d’architecture',
       noPhotoDesc:
-        'Aucune photographie terrain n’a encore été ajoutée pour ce projet personnel. Le détail technique et le schéma interactif ci-dessous restent complets.',
+        'Aucune photographie terrain n’a encore été ajoutée pour ce projet. Le détail technique ci-dessous reste complet.',
+      photoSlotTitle: 'Emplacement photo réservé (à venir)',
+      photoSlotDesc:
+        'Les photographies et captures d’écran de ce projet seront ajoutées prochainement.',
       ctxEyebrow: '01 · CONTEXTE & ENJEUX',
       ctxTitle: 'Cadre technique et objectifs',
       operationalSummary: 'Synthèse opérationnelle',
@@ -545,7 +556,7 @@ export const UI_TEXT: Record<Language, UiDictionary> = {
       tabBlocks: 'Case 01 · 10 Blocs Compétences',
       tabTools: 'Case 02 · Outils Pro',
       validatedBadge: '6 blocs validés · 16 AC (BUT 1 & 2)',
-      inProgressBadge: '4 blocs en cours · 12 AC visés (BUT 3)',
+      inProgressBadge: '4 blocs BUT 3 · 6 AC renseignées / 13 visées',
       chainLabel: 'Chaîne pédagogique :',
       chainValue: 'Projet → Compétence → Apprentissage Critique (AC)',
       case01Eyebrow: 'CASE 01 · LES 10 BLOCS DE NIVEAUX DE COMPÉTENCE',
@@ -576,11 +587,13 @@ export const UI_TEXT: Record<Language, UiDictionary> = {
       but3Title: 'Blocs BUT 3 — En cours d’acquisition',
       but3Desc:
         'Niveaux terminaux du diplôme BUT GEII parcours AII, en cours de validation à l’IUT de Toulon et chez Naval Group (Département 2EA).',
-      but3Badge: '4 blocs · Projets BUT 3 à venir',
+      but3Badge: '4 blocs · BUT 3 2026–2027',
       but3InProgress: 'BUT 3 · En cours',
       targetLevelPrefix: 'Niveau cible',
       but3ProjectsSoon:
         'Projets rattachés : IUT & Naval Group 2026–2027 (à venir)',
+      but3AttachedProjectsLabel: 'Projets BUT 3 rattachés à cette compétence',
+      but3AcPending: 'À venir',
       case02Eyebrow: 'CASE 02 · OUTILS PRO & LOGICIELS MÉTIER',
       case02Title: 'Outils Pro rattachés aux projets',
       case02Desc:
@@ -602,6 +615,8 @@ export const UI_TEXT: Record<Language, UiDictionary> = {
       backToSkills: 'Retour aux compétences',
       skillsBreadcrumb: 'Compétences',
       validatedSuffix: 'Validé',
+      inProgressSuffix: 'En cours',
+      evalPending: 'À définir',
       acquiredEval: 'Évaluation acquise',
       iutConformity: 'Conformité Portfolio IUT de Toulon · GEII',
       bloc01Eyebrow: '01 · TRACES & PREUVES',
@@ -610,6 +625,9 @@ export const UI_TEXT: Record<Language, UiDictionary> = {
       traceLabel: 'Trace',
       scoreTraceLabel: 'Score trace',
       zoomProofPrefix: 'Zoomer sur la preuve :',
+      photoSlotTitle: 'Emplacement photo réservé (à venir)',
+      photoSlotDesc:
+        'Les photographies et captures associées à cette trace seront ajoutées prochainement.',
       axisOnTrace: 'Axe d’amélioration constaté sur cette trace :',
       bloc02Eyebrow: '02 · PROJETS LIÉS',
       bloc02Title: 'Situations professionnelles & SAÉ associées',
@@ -631,7 +649,7 @@ export const UI_TEXT: Record<Language, UiDictionary> = {
       but3GrowthStrong: 'BUT 3 GEII Parcours AII (2026–2027)',
       but3GrowthAfter: ' dans le cadre de l’alternance chez Naval Group.',
       prevAc: 'Fiche AC précédente',
-      frameworkBtn: 'Référentiel (16 AC)',
+      frameworkBtn: 'Référentiel (22 AC)',
       nextAc: 'Fiche AC suivante',
     },
     contact: {
@@ -914,7 +932,10 @@ export const UI_TEXT: Record<Language, UiDictionary> = {
       enlarge: 'Enlarge',
       noPhotoTitle: 'Technical sheet & architecture diagram',
       noPhotoDesc:
-        'No field photograph has been added yet for this project. Full technical details and the interactive schematic remain available below.',
+        'No field photograph has been added yet for this project. Full technical details remain available below.',
+      photoSlotTitle: 'Reserved photo slot (upcoming)',
+      photoSlotDesc:
+        'Field photos and screenshots for this project will be added soon.',
       ctxEyebrow: '01 · CONTEXT & CHALLENGES',
       ctxTitle: 'Technical scope and objectives',
       operationalSummary: 'Operational summary',
@@ -954,7 +975,7 @@ export const UI_TEXT: Record<Language, UiDictionary> = {
       tabBlocks: 'Panel 01 · 10 Skill Blocks',
       tabTools: 'Panel 02 · Pro Tools',
       validatedBadge: '6 validated blocks · 16 ACs (BUT 1 & 2)',
-      inProgressBadge: '4 blocks in progress · 12 target ACs (BUT 3)',
+      inProgressBadge: '4 BUT 3 blocks · 6 ACs documented / 13 targeted',
       chainLabel: 'Academic structure:',
       chainValue: 'Project → Skill Block → Critical Learning Outcome (AC)',
       case01Eyebrow: 'PANEL 01 · THE 10 COMPETENCY LEVEL BLOCKS',
@@ -985,11 +1006,13 @@ export const UI_TEXT: Record<Language, UiDictionary> = {
       but3Title: 'BUT 3 Blocks — Currently in progress',
       but3Desc:
         'Final-year competency targets for the BUT GEII Automation & Industrial IT degree, currently being validated at IUT of Toulon and Naval Group (Dept. 2EA).',
-      but3Badge: '4 blocks · BUT 3 projects upcoming',
+      but3Badge: '4 blocks · BUT 3 2026–2027',
       but3InProgress: 'BUT 3 · In progress',
       targetLevelPrefix: 'Target level',
       but3ProjectsSoon:
         'Linked projects: IUT & Naval Group 2026–2027 (upcoming)',
+      but3AttachedProjectsLabel: 'BUT 3 projects linked to this skill',
+      but3AcPending: 'Upcoming',
       case02Eyebrow: 'PANEL 02 · PRO TOOLS & ENGINEERING SOFTWARE',
       case02Title: 'Pro Tools linked to projects',
       case02Desc:
@@ -1010,6 +1033,8 @@ export const UI_TEXT: Record<Language, UiDictionary> = {
       backToSkills: 'Back to Skills',
       skillsBreadcrumb: 'Skills',
       validatedSuffix: 'Validated',
+      inProgressSuffix: 'In progress',
+      evalPending: 'TBD',
       acquiredEval: 'Acquired evaluation',
       iutConformity: 'IUT of Toulon Portfolio Compliance · GEII',
       bloc01Eyebrow: '01 · EVIDENCE & TRACES',
@@ -1018,6 +1043,9 @@ export const UI_TEXT: Record<Language, UiDictionary> = {
       traceLabel: 'Trace',
       scoreTraceLabel: 'Trace score',
       zoomProofPrefix: 'Zoom on evidence:',
+      photoSlotTitle: 'Reserved photo slot (upcoming)',
+      photoSlotDesc:
+        'Field photos and screenshots for this trace will be added soon.',
       axisOnTrace: 'Observed improvement area on this trace:',
       bloc02Eyebrow: '02 · LINKED PROJECTS',
       bloc02Title: 'Associated professional & academic situations',
@@ -1039,7 +1067,7 @@ export const UI_TEXT: Record<Language, UiDictionary> = {
       but3GrowthStrong: 'BUT 3 GEII AII Track (2026–2027)',
       but3GrowthAfter: ' during the Naval Group apprenticeship.',
       prevAc: 'Previous AC sheet',
-      frameworkBtn: 'Framework (16 ACs)',
+      frameworkBtn: 'Framework (22 ACs)',
       nextAc: 'Next AC sheet',
     },
     contact: {
